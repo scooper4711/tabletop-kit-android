@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test, lint and build
+    # GitHub's own Linux runner: nothing here needs a Mac or an emulator.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      # The wrapper's jar runs before anything else does: it has to be the one Gradle published for this version.
+      - name: Check the Gradle wrapper
+        run: scripts/check-gradle-wrapper.sh
+
+      - name: Test the skins, with coverage
+        run: ./gradlew :kit-skins:check --console=plain
+
+      - name: Lint and build the Compose library
+        run: ./gradlew :kit-skin-compose:lintDebug :kit-skin-compose:assembleDebug --console=plain
+
+      - name: Keep the reports of a failed run
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports
+          path: |
+            skins/build/reports
+            skin-compose/build/reports
+          if-no-files-found: ignore
