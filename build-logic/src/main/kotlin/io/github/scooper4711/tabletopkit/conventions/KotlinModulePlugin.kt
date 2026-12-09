@@ -1,5 +1,6 @@
 package io.github.scooper4711.tabletopkit.conventions
 
+import org.gradle.api.GradleException
 import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -53,7 +54,9 @@ class KotlinModulePlugin : Plugin<Project> {
     private fun Project.testWithCoverage() {
         val catalog = extensions.getByType(VersionCatalogsExtension::class.java).named("libs")
         extensions.configure(JacocoPluginExtension::class.java) {
-            toolVersion = catalog.findVersion("jacoco").get().requiredVersion
+            toolVersion = catalog.findVersion("jacoco")
+                .orElseThrow { GradleException("tabletopkit.kotlin-module needs a `jacoco` version in the `libs` catalog") }
+                .requiredVersion
         }
         dependencies.add("testImplementation", "org.jetbrains.kotlin:kotlin-test")
         tasks.named("test", Test::class.java) {
