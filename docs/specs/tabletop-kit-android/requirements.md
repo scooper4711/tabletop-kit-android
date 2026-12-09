@@ -1,0 +1,27 @@
+# tabletop-kit-android requirements
+
+What the Tableside Toolkit's Android apps share. Code moves here when a second app needs it, not before.
+
+## K1. Skins
+
+- **K1.1** `skins` reads tabletop-kit's skin data (`skins.json`, format 1) strictly: an unknown field, kind or
+  format version is an error, never ignored, since a field the reader skipped would be drawn wrong.
+- **K1.2** Its arithmetic (slices, patches, outlines, shading, contrast, the choice of ink) gives the values
+  tabletop-kit's own tests compute. The fixtures are copied from a tabletop-kit release, never edited here.
+- **K1.3** `SkinCheck` tells a build what stops it from shipping an art folder: a skins file that can't be read, a
+  face the app draws that a skin lacks, a face with something `skin-compose` can't draw, a piece without a picture,
+  and whatever the app itself demands (`SkinDemands`). A folder without art makes a Flat app; a release is never
+  Flat.
+- **K1.4** `skin-compose` draws a face in Jetpack Compose from the pieces in an app's assets (`skins/<name>.png`),
+  and sets Material's colors to the face's ink for what is drawn on it.
+- **K1.5** The kit names no app. An app's own slots, its texts and what it draws on a face stay in the app.
+
+## K2. Build conventions
+
+- **K2.1** `tabletopkit.kotlin-module` makes a plain Kotlin module: tests on JUnit, shipped code compiled against
+  Java 8's library (Android 10 has little more), and `check` failing under 80% of lines or branches.
+
+## K3. Use
+
+- **K3.1** An app takes the kit as a git submodule pinned to a commit, and builds its modules with the app's own
+  versions of Kotlin, Compose and the Android Gradle plugin. Nothing is published to a package registry.

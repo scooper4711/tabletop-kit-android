@@ -1,0 +1,36 @@
+# tabletop-kit-android design
+
+## Modules
+
+- `skins/` (project `:kit-skins`, package `io.github.scooper4711.tabletopkit.skins`): plain Kotlin. `SkinData`
+  reads the file into a `SkinCatalog` of `SkinTable`s, each a map from `SkinSlot` to `SkinFace`. `SkinSlice`,
+  `SkinPatches`, `SkinOutline`, `SkinShading`, `SkinPixels` and `Contrast` are the arithmetic of drawing a face,
+  kept apart from Compose so that they are tested on the JDK against tabletop-kit's vectors
+  (`src/test/resources/tabletop-kit`, with the tabletop-kit version they came from in `VERSION`;
+  `scripts/update-skin-fixtures.sh` copies them).
+- `skin-compose/` (project `:kit-skin-compose`): an Android library. `SkinPictures` decodes the pieces once and
+  keeps tinted copies; `Modifier.skinFace` draws a face's layers; `SkinInked` gives what is drawn on a face its
+  ink; `Skin` and `LocalSkin` carry the skin the screens wear.
+- `build-logic/`: an included build with the convention plugins, written as classes. It compiles against the
+  Kotlin Gradle plugin of the kit's own catalog and runs with the one the applying build brings.
+
+## Why a submodule, and why the app's versions
+
+The modules are included in an app's build as projects (`project(":kit-skins").projectDir = file("kit/skins")`),
+not as a separate build: two builds would each load their own Android Gradle plugin and Kotlin plugin, and the two
+repositories' Dependabot updates would put them on different versions. As projects of the app they use the app's
+`libs` catalog, so the catalog entries the modules name are the contract: the kit's own
+`gradle/libs.versions.toml` lists them.
+
+The project names carry the `kit-` prefix in the kit's own build too, so that `skin-compose` can ask for
+`:kit-skins` by one name in both.
+
+## The check and an app's demands
+
+`SkinCheck` takes a `SkinDemands`: the slots the app paints in each skin, the advice its report ends with, and any
+problems of its own (Field Guide checks that a page's ink reads on its panel). An app's build runs it from a `main`
+of its own, with the art folder's path and `release` for a build that must not be Flat.
+
+What `skin-compose` can't draw yet is listed in `SkinCheck.undrawable`: frames, words placed in an area and paint
+under the system's bars. A face that has one of them fails the build of an app that draws it, until the drawing is
+ported from tabletop-kit.
