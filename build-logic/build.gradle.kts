@@ -11,7 +11,7 @@ gradlePlugin {
     plugins {
         register("kotlinModule") {
             id = "tabletopkit.kotlin-module"
-            implementationClass = "io.github.scooper4711.tabletopkit.build.KotlinModulePlugin"
+            implementationClass = "io.github.scooper4711.tabletopkit.conventions.KotlinModulePlugin"
         }
     }
 }
