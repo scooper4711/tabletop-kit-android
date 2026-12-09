@@ -1,0 +1,24 @@
+pluginManagement {
+    includeBuild("build-logic")
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "tabletop-kit-android"
+
+// The names an app gives the modules when it includes them from its `kit` submodule: `skin-compose` asks for
+// `:kit-skins` by that name in both builds.
+include(":kit-skins", ":kit-skin-compose")
+project(":kit-skins").projectDir = file("skins")
+project(":kit-skin-compose").projectDir = file("skin-compose")
