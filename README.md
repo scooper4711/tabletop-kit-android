@@ -1,5 +1,8 @@
 # tabletop-kit-android
 
+[![CI](https://github.com/scooper4711/tabletop-kit-android/actions/workflows/ci.yml/badge.svg)](https://github.com/scooper4711/tabletop-kit-android/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+
 The Tableside Toolkit's Android apps draw the same painted skins and are built and checked the same way. This
 repository holds what they share, so a fix is made once.
 
