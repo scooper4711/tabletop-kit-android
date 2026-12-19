@@ -27,6 +27,14 @@ project(":kit-skin-compose").projectDir = file("kit/skin-compose")
 
 The app's version catalog (`gradle/libs.versions.toml`) must have the entries this repository's own catalog has.
 
+## Release scripts
+
+`scripts/release/` holds what an app's release needs, with the app given by the caller:
+
+- `make-release-key.sh` makes the key that signs every release, once (`KEYSTORE`, `SERVICE` and `ALIAS` have no defaults);
+- `check-release-signer.sh <apk> <release-key.sha256>` fails unless the APK is signed by the pinned key alone;
+- `attach-release-apk.sh <apk> <name> <title>` puts the APK and its SHA-256 on the draft release of the app's `VERSION`.
+
 ## Building
 
 You need a JDK 21 and the Android SDK (`ANDROID_HOME`).
