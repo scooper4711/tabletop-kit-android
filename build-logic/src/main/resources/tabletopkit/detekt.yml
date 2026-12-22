@@ -1,0 +1,38 @@
+# The code limits the Swift repos hold with SwiftLint --strict (Turnkeeper's .swiftlint.yml, where a warning fails
+# the build), and nothing else: every rule not named here is off. Test code is held to line length and complexity
+# only; the coding standard exempts tests from size limits.
+config:
+  validation: true
+
+complexity:
+  active: true
+  # SwiftLint cyclomatic_complexity warning 10: 11 fails.
+  CyclomaticComplexMethod:
+    active: true
+    allowedComplexity: 10
+  # SwiftLint function_body_length warning 30.
+  LongMethod:
+    active: true
+    allowedLines: 30
+    excludes: &tests
+      - '**/test/**'
+      - '**/androidTest/**'
+      - '**/testFixtures/**'
+  # SwiftLint type_body_length warning 250.
+  LargeClass:
+    active: true
+    allowedLines: 250
+    excludes: *tests
+  # SwiftLint function_parameter_count warning 4.
+  LongParameterList:
+    active: true
+    allowedFunctionParameters: 4
+    allowedConstructorParameters: 4
+    excludes: *tests
+
+style:
+  active: true
+  # SwiftLint line_length 120.
+  MaxLineLength:
+    active: true
+    maxLineLength: 120
