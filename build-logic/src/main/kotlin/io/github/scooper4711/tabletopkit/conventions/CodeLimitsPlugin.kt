@@ -30,6 +30,7 @@ class CodeLimitsPlugin : Plugin<Project> {
             dependsOn(fileLength)
         }
         pluginManager.withPlugin("org.jetbrains.kotlin.jvm") { codeLimits.configure { dependsOn(JVM_DETEKT) } }
+        pluginManager.withPlugin("java-test-fixtures") { codeLimits.configure { dependsOn("detektTestFixtures") } }
         ANDROID_PLUGINS.forEach { id ->
             pluginManager.withPlugin(id) { codeLimits.configure { dependsOn(ANDROID_DETEKT) } }
         }

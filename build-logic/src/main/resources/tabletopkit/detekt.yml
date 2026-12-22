@@ -10,7 +10,8 @@ complexity:
   CyclomaticComplexMethod:
     active: true
     allowedComplexity: 10
-  # SwiftLint function_body_length warning 30.
+  # SwiftLint function_body_length warning 30. detekt counts the body, from its opening brace's line to its closing
+  # brace, without blank and comment lines: the signature doesn't count, however many lines it takes.
   LongMethod:
     active: true
     allowedLines: 30
@@ -23,11 +24,14 @@ complexity:
     active: true
     allowedLines: 250
     excludes: *tests
-  # SwiftLint function_parameter_count warning 4.
+  # SwiftLint function_parameter_count warning 4, as SwiftLint counts: a parameter with a default value doesn't count
+  # (its ignores_default_parameters is true by default), and an initializer isn't counted at all, so no constructor
+  # here reaches the threshold.
   LongParameterList:
     active: true
     allowedFunctionParameters: 4
-    allowedConstructorParameters: 4
+    ignoreDefaultParameters: true
+    allowedConstructorParameters: 1000
     excludes: *tests
 
 style:

@@ -13,7 +13,8 @@ repository holds what they share, so a fix is made once.
   shipped code held to Java 8's library, and a build that fails under 80% of lines or branches.
   `tabletopkit.code-limits`, for every module: the Swift repos' SwiftLint limits (lines of 120, files of 300,
   functions of 30, classes of 250, cyclomatic complexity 10, 4 parameters) through detekt and a file-length check, run
-  by `codeLimits` as part of `check`. Test code is held to line length and complexity only.
+  by `codeLimits` as part of `check`. Test code is held to line length and complexity only. Proving it after a detekt
+  bump is in [docs/code-limits.md](docs/code-limits.md).
 
 ## Using it
 
