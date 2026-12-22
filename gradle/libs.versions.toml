@@ -6,6 +6,9 @@ kotlin = "2.5.0"
 composeBom = "2026.12.00"
 serialization = "1.13.0"
 jacoco = "0.8.16"
+# The only pin of detekt: build-logic's code-limits convention brings it, so an app's catalog doesn't name it. A bump is
+# its own PR, and 2.0.0 replaces this alpha once it is out: 1.23 reads today's Kotlin with a Kotlin 2.0 parser.
+detekt = "2.0.0-alpha.8"
 
 [libraries]
 serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
@@ -15,6 +18,8 @@ compose-foundation = { module = "androidx.compose.foundation:foundation" }
 compose-material3 = { module = "androidx.compose.material3:material3" }
 # What build-logic compiles against; an app's catalog doesn't need it.
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+# What the code-limits convention applies; only build-logic names it.
+detekt-gradle-plugin = { module = "dev.detekt:detekt-gradle-plugin", version.ref = "detekt" }
 
 [plugins]
 android-library = { id = "com.android.library", version.ref = "agp" }
