@@ -9,6 +9,8 @@ repository holds what they share, so a fix is made once.
 - `skins/`: tabletop-kit's skin data (`skins.json`, format 1) read strictly, and the arithmetic of drawing it. Plain
   Kotlin, tested against the fixtures tabletop-kit's own encoder writes.
 - `skin-compose/`: a skin's faces drawn in Jetpack Compose.
+- `about-compose/`: the About screen, with Paizo's notices, an app's credits and links, and the licenses in its assets. Its
+  words are those of tabletop-kit's `AppNotices`; a change to Paizo's notices is made in both.
 - `build-logic/`: the Gradle conventions. `tabletopkit.kotlin-module`, for a plain Kotlin module: tests on JUnit,
   shipped code held to Java 8's library, and a build that fails under 80% of lines or branches.
   `tabletopkit.code-limits`, for every module: the Swift repos' SwiftLint limits (lines of 120, files of 300,
@@ -24,9 +26,10 @@ built with the app's own versions of Kotlin, Compose and the Android Gradle plug
 ```kotlin
 // settings.gradle.kts
 pluginManagement { includeBuild("kit/build-logic") }
-include(":kit-skins", ":kit-skin-compose")
+include(":kit-skins", ":kit-skin-compose", ":kit-about-compose")
 project(":kit-skins").projectDir = file("kit/skins")
 project(":kit-skin-compose").projectDir = file("kit/skin-compose")
+project(":kit-about-compose").projectDir = file("kit/about-compose")
 ```
 
 The app's version catalog (`gradle/libs.versions.toml`) must have the entries this repository's own catalog has.
@@ -61,7 +64,7 @@ You need a JDK 21 and the Android SDK (`ANDROID_HOME`).
 ```sh
 make test       # the skins' tests
 make code-lines # each module's size
-make check      # what CI runs: tests, coverage, Lint and a build of the Compose library
+make check      # what CI runs: tests, coverage, Lint and a build of the Compose libraries
 ```
 
 ## Licenses
