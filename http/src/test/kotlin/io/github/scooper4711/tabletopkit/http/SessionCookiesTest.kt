@@ -3,6 +3,7 @@ package io.github.scooper4711.tabletopkit.http
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlinx.coroutines.test.runTest
 
@@ -46,5 +47,19 @@ class SessionCookiesTest {
         client.send(HttpRequest(sites.address(server, "/next")))
         server.takeRequest()
         assertNull(server.takeRequest().headers["Cookie"])
+    }
+
+    @Test
+    fun anAnswersHeadersLeaveOutTheCookieThatTheClientKeeps() = runTest {
+        val server = sites.start()
+        server.enqueue(cookieAnswer("session=abc; Path=/; Expires=Thu, 31 Dec 2099 23:59:59 GMT"))
+        server.enqueue(answer())
+        val client = sites.client()
+        val response = client.send(HttpRequest(sites.address(server)))
+        client.send(HttpRequest(sites.address(server, "/next")))
+        assertNull(response.header("Set-Cookie"))
+        assertFalse("session" in response.headers.toString())
+        server.takeRequest()
+        assertEquals("session=abc", server.takeRequest().headers["Cookie"])
     }
 }

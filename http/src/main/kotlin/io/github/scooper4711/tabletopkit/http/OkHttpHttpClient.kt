@@ -143,7 +143,9 @@ class OkHttpHttpClient internal constructor(
     private fun read(response: Response): Answer = Answer(
         status = response.code,
         location = response.header("Location"),
-        headers = response.headers.toMultimap().mapValues { (_, values) -> values.joinToString(", ") },
+        // A cookie is the session, and the jar has it: a map prints what it holds.
+        headers = response.headers.toMultimap().filterKeys { !it.equals("Set-Cookie", ignoreCase = true) }
+            .mapValues { (_, values) -> values.joinToString(", ") },
         url = response.request.url,
         data = response.body.bytes()
     )

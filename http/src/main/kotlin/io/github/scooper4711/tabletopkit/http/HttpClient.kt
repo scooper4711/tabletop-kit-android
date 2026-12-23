@@ -105,7 +105,10 @@ class HttpResponse(
     val finalURL: String? = null,
     headers: Map<String, String> = emptyMap()
 ) {
-    /** The headers, their names in lower case. One sent more than once has its values in one text, after commas. */
+    /**
+     * The headers, their names in lower case. One sent more than once has its values in one text, after commas. The
+     * real client leaves out `Set-Cookie`: a cookie is the session, and it stays in the client.
+     */
     val headers: Map<String, String> = headers.mapKeys { it.key.lowercase() }
 
     /** The body as UTF-8 text. Invalid bytes are replaced rather than losing the whole page. */
