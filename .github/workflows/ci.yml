@@ -41,7 +41,7 @@ jobs:
         run: scripts/test-fetch-bundle.sh
 
       - name: Test the plain Kotlin modules, with coverage and code limits
-        run: ./gradlew :kit-skins:check :kit-http:check --console=plain
+        run: ./gradlew :kit-skins:check :kit-http:check :kit-files:check --console=plain
 
       # Sonar reads the coverage of the modules the build holds to a gate, as JaCoCo's XML; the folders are kept.
       - name: Keep the coverage for SonarCloud
@@ -51,6 +51,7 @@ jobs:
           path: |
             skins/build/reports/jacoco/test/jacocoTestReport.xml
             http/build/reports/jacoco/test/jacocoTestReport.xml
+            files/build/reports/jacoco/test/jacocoTestReport.xml
           if-no-files-found: error
 
       - name: Code limits, Lint and a build of the Compose libraries
@@ -67,6 +68,7 @@ jobs:
             skins/build/reports
             skin-compose/build/reports
             http/build/reports
+            files/build/reports
           if-no-files-found: ignore
 
   sonar:

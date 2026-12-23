@@ -15,6 +15,8 @@
   seam an app's code asks through, `OkHttpHttpClient` the real one and `PacedHttpClient` a wrapper that keeps a pace.
   What only the tests may change (plain `http`, the name lookup) is in the internal `ClientSettings`. The code came
   from Chronicle Keeper for Android.
+- `files/` (project `:kit-files`, package `io.github.scooper4711.tabletopkit.files`): plain Kotlin, `AtomicFile` and
+  `StorageError`.
 - `build-logic/`: an included build with the convention plugins, written as classes. It compiles against the
   Kotlin Gradle plugin of the kit's own catalog and runs with the one the applying build brings.
 

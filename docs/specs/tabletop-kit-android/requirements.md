@@ -32,3 +32,7 @@ What the Tableside Toolkit's Android apps share. Code moves here when a second a
   only to the hosts the app names, and follows a redirect only to the same scheme, host and port.
 - **K4.2** Every request carries the user agent the app gives. How long a request may take is the app's to say.
 - **K4.3** No error and no `toString` shows an address, a header, a field's value or a library's own message.
+
+## K5. Files and accounts
+
+- **K5.1** `files` writes a file whole or not at all. An error about a file never shows a path or a library's own message.
