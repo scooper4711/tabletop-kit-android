@@ -39,13 +39,27 @@ The app's version catalog (`gradle/libs.versions.toml`) must have the entries th
 - `check-release-signer.sh <apk> <release-key.sha256>` fails unless the APK is signed by the pinned key alone;
 - `attach-release-apk.sh <apk> <name> <title>` puts the APK and its SHA-256 on the draft release of the app's `VERSION`.
 
+## Module size
+
+`scripts/code-lines.rb` fails when a module holds more than 5,000 lines of code, comments and blank lines not counted.
+It is [tabletop-kit](https://github.com/scooper4711/tabletop-kit)'s script, copied; its header says from which commit.
+An app names its modules, from its own root:
+
+```sh
+ruby kit/scripts/code-lines.rb --ext kt --module record=record/src/main --module app=app/src/main
+```
+
+A module already over the limit gets a ceiling in the app's `code-lines.tsv`: name, ceiling and reason, separated by
+tabs.
+
 ## Building
 
 You need a JDK 21 and the Android SDK (`ANDROID_HOME`).
 
 ```sh
-make test    # the skins' tests
-make check   # what CI runs: tests, coverage, Lint and a build of the Compose library
+make test       # the skins' tests
+make code-lines # each module's size
+make check      # what CI runs: tests, coverage, Lint and a build of the Compose library
 ```
 
 ## Licenses
