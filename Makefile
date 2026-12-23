@@ -2,13 +2,18 @@
 export JAVA_HOME ?= /opt/homebrew/opt/openjdk@21
 export ANDROID_HOME ?= /opt/homebrew/share/android-commandlinetools
 
-.PHONY: test check clean
+.PHONY: test check code-lines clean
 
 test: ## The skins' tests, on this machine (no emulator)
 	./gradlew :kit-skins:test
 
-check: ## What CI runs: tests, coverage, code limits, Lint and a build of the Compose library
+check: code-lines ## What CI runs: tests, coverage, code limits, Lint and a build of the Compose library
+	ruby scripts/test-code-lines.rb
 	./gradlew :kit-skins:check :kit-skin-compose:codeLimits :kit-skin-compose:lintDebug :kit-skin-compose:assembleDebug
+
+code-lines: ## Each module's lines of code; fails when one is over 5,000
+	ruby scripts/code-lines.rb --ext kt --module skins=skins/src/main --module skin-compose=skin-compose/src/main \
+		--module build-logic=build-logic/src/main
 
 clean:
 	./gradlew clean
