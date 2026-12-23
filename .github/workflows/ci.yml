@@ -52,8 +52,10 @@ jobs:
             skins/build/reports/jacoco/test/jacocoTestReport.xml
           if-no-files-found: error
 
-      - name: Code limits, Lint and a build of the Compose library
-        run: ./gradlew :kit-skin-compose:codeLimits :kit-skin-compose:lintDebug :kit-skin-compose:assembleDebug --console=plain
+      - name: Code limits, Lint and a build of the Compose libraries
+        run: >-
+          ./gradlew :kit-skin-compose:codeLimits :kit-skin-compose:lintDebug :kit-skin-compose:assembleDebug
+          :kit-about-compose:codeLimits :kit-about-compose:lintDebug :kit-about-compose:assembleDebug --console=plain
 
       - name: Keep the reports of a failed run
         if: failure()

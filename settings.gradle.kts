@@ -19,6 +19,7 @@ rootProject.name = "tabletop-kit-android"
 
 // The names an app gives the modules when it includes them from its `kit` submodule: `skin-compose` asks for
 // `:kit-skins` by that name in both builds.
-include(":kit-skins", ":kit-skin-compose")
+include(":kit-skins", ":kit-skin-compose", ":kit-about-compose")
 project(":kit-skins").projectDir = file("skins")
 project(":kit-skin-compose").projectDir = file("skin-compose")
+project(":kit-about-compose").projectDir = file("about-compose")

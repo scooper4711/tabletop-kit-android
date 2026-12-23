@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The words of tabletop-kit's About screen: Sources/AppNotices/AboutInfo.swift and AboutView.swift. Change Paizo's
+     two notices in both. An app gives its own name, tagline, credits and links in AboutInfo. -->
+<resources>
+    <string name="tabletopkit_about_title">About %1$s</string>
+    <!-- The Community Use Policy prescribes this wording; only the product name is ours. -->
+    <string name="tabletopkit_about_community_use">%1$s uses trademarks and/or copyrights owned by Paizo Inc., used under Paizo\'s Community Use Policy (paizo.com/licenses/communityuse). We are expressly prohibited from charging you to use or access this content. %1$s is not published, endorsed, or specifically approved by Paizo. For more information about Paizo Inc. and Paizo products, visit paizo.com.</string>
+    <!-- The line the Paizo Compatibility License requires. -->
+    <string name="tabletopkit_about_trademark">Pathfinder and Starfinder are registered trademarks and copyrights of Paizo Inc.</string>
+    <string name="tabletopkit_about_credits">Credits</string>
+    <string name="tabletopkit_about_licenses">Licenses</string>
+    <string name="tabletopkit_about_license_unreadable">This license\'s text couldn\'t be read.</string>
+    <string name="tabletopkit_about_links">Links</string>
+    <string name="tabletopkit_about_policy">Paizo\'s Community Use Policy</string>
+    <string name="tabletopkit_about_paizo">paizo.com</string>
+    <string name="tabletopkit_about_contact">Contact the Author</string>
+    <!-- Not in the Apple apps' About: a store shows it there. -->
+    <string name="tabletopkit_about_privacy">Privacy Policy</string>
+    <string name="tabletopkit_about_done">Done</string>
+
+    <string name="tabletopkit_about_policy_url" translatable="false">https://paizo.com/licenses/communityuse</string>
+    <string name="tabletopkit_about_paizo_url" translatable="false">https://paizo.com</string>
+</resources>
