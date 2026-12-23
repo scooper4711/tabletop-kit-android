@@ -1,0 +1,44 @@
+# The code limits the Swift repos hold with SwiftLint --strict (Turnkeeper's .swiftlint.yml, where a warning fails
+# the build), and nothing else: every rule not named here is off. Test code is held to line length and complexity
+# only; the coding standard exempts tests from size limits.
+config:
+  validation: true
+
+complexity:
+  active: true
+  # SwiftLint cyclomatic_complexity warning 10: 10 branches pass, 11 fail. detekt counts 1 for the function itself,
+  # which SwiftLint doesn't, so 11 here is SwiftLint's 10.
+  CyclomaticComplexMethod:
+    active: true
+    allowedComplexity: 11
+  # SwiftLint function_body_length warning 30: 30 lines between the braces pass, 31 fail. detekt counts the two brace
+  # lines too, so 32 here is SwiftLint's 30. Neither counts the signature, blank lines or comments.
+  LongMethod:
+    active: true
+    allowedLines: 32
+    excludes: &tests
+      - '**/test/**'
+      - '**/androidTest/**'
+      - '**/testFixtures/**'
+  # SwiftLint type_body_length warning 250: 250 member lines pass, 251 fail. detekt counts the two brace lines too, so
+  # 252 here is SwiftLint's 250.
+  LargeClass:
+    active: true
+    allowedLines: 252
+    excludes: *tests
+  # SwiftLint function_parameter_count warning 4, as SwiftLint counts: a parameter with a default value doesn't count
+  # (its ignores_default_parameters is true by default), and an initializer isn't counted at all, so no constructor
+  # here reaches the threshold.
+  LongParameterList:
+    active: true
+    allowedFunctionParameters: 4
+    ignoreDefaultParameters: true
+    allowedConstructorParameters: 1000
+    excludes: *tests
+
+style:
+  active: true
+  # SwiftLint line_length 120.
+  MaxLineLength:
+    active: true
+    maxLineLength: 120

@@ -28,8 +28,8 @@ object SkinPatches {
         if (piece.width <= 0 || piece.height <= 0 || area.width <= 0 || area.height <= 0) return emptyList()
         if (layer.middle == SkinLayer.Middle.COVERING) return listOf(covering(piece, area))
         val slice = SkinSlice.of(piece, SkinSize(area.width, area.height), layer)
-        val columns = bands(piece.width, area.x, area.width, slice.caps.width, slice.scale)
-        val rows = bands(piece.height, area.y, area.height, slice.caps.height, slice.scale)
+        val columns = bands(Axis(piece.width, area.x, area.width, slice.caps.width), slice.scale)
+        val rows = bands(Axis(piece.height, area.y, area.height, slice.caps.height), slice.scale)
         val isTiled = layer.middle == SkinLayer.Middle.TILED
         return rows.flatMap { row -> columns.flatMap { column -> cell(column, row, isTiled) } }
     }
@@ -47,7 +47,8 @@ object SkinPatches {
      * One axis cut in three: the cap at its start, the middle and the cap at its end, each as a span of the piece
      * and a span of the view. Empty spans are left out.
      */
-    private fun bands(pixels: Double, start: Double, points: Double, cap: Double, scale: Double): List<Band> {
+    private fun bands(axis: Axis, scale: Double): List<Band> {
+        val (pixels, start, points, cap) = axis
         val capPixels = min(cap * scale, pixels / 2)
         val capPoints = min(cap, points / 2)
         val bands = listOf(
@@ -71,6 +72,9 @@ object SkinPatches {
             }
         }
     }
+
+    /** One axis of a cut: the piece's length in pixels, where the area starts and its length, and the cap's length. */
+    private data class Axis(val pixels: Double, val start: Double, val points: Double, val cap: Double)
 
     /** A span of the piece and the span of the view it is drawn in, along one axis. */
     private data class Band(
