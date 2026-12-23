@@ -12,6 +12,18 @@ repository holds what they share, so a fix is made once.
 - `about-compose/`: the About screen, with Paizo's notices, an app's credits and links, the licenses in its assets and
   a tip link, which an app leaves out by giving no address. Its words are those of tabletop-kit's `AppNotices`; a
   change to Paizo's notices is made in both.
+- `http/`: an HTTP client for the apps that talk to a site, on OkHttp. `https` only, cookies in memory only, nothing
+  cached, and a request with a body goes only to the hosts the app names, redirects included. `PacedHttpClient` sends
+  one request at a time with a pause between them. No error and no `toString` holds an address or a form's value. Its
+  test fixtures have a `StubHttpClient` for an app's own tests:
+  `testImplementation(testFixtures(project(":kit-http")))`.
+- `files/`: `AtomicFile`, which writes a file whole or not at all, and `StorageError`, the base of an app's errors about
+  its files, whose message never holds a path. No dependencies.
+- `accounts/`: the email address and password an app signs in to a site with, sealed in one file with AES-256-GCM. The
+  app gives the file, the key and what the account is for (`AccountPurpose`); the key comes in from outside, so it is
+  all tested on the JDK. Needs `files/`.
+- `accounts-android/`: that key in the Android Keystore, and `DeviceCredentials`, which makes the store. Needs
+  `accounts/`. Its instrumented tests are compiled by the check, and need a device to run.
 - `build-logic/`: the Gradle conventions. `tabletopkit.kotlin-module`, for a plain Kotlin module: tests on JUnit,
   shipped code held to Java 8's library, and a build that fails under 80% of lines or branches.
   `tabletopkit.code-limits`, for every module: the Swift repos' SwiftLint limits (lines of 120, files of 300,
@@ -28,13 +40,22 @@ built with the app's own versions of Kotlin, Compose and the Android Gradle plug
 ```kotlin
 // settings.gradle.kts
 pluginManagement { includeBuild("kit/build-logic") }
-include(":kit-skins", ":kit-skin-compose", ":kit-about-compose")
+include(":kit-skins", ":kit-skin-compose", ":kit-about-compose", ":kit-http", ":kit-files")
+include(":kit-accounts", ":kit-accounts-android")
 project(":kit-skins").projectDir = file("kit/skins")
 project(":kit-skin-compose").projectDir = file("kit/skin-compose")
 project(":kit-about-compose").projectDir = file("kit/about-compose")
+project(":kit-http").projectDir = file("kit/http")
+project(":kit-files").projectDir = file("kit/files")
+project(":kit-accounts").projectDir = file("kit/accounts")
+project(":kit-accounts-android").projectDir = file("kit/accounts-android")
 ```
 
-The app's version catalog (`gradle/libs.versions.toml`) must have the entries this repository's own catalog has.
+The app's version catalog (`gradle/libs.versions.toml`) must have the entries of this repository's own catalog that
+the modules it includes name:
+
+- `http`: `coroutines-core`, `coroutines-test`, `okhttp` and `okhttp-mockwebserver`;
+- `accounts-android`: `androidx-test-runner`, `androidx-test-junit` and the plugin `android-library`.
 
 ## Release scripts
 
@@ -64,9 +85,9 @@ tabs.
 You need a JDK 21 and the Android SDK (`ANDROID_HOME`).
 
 ```sh
-make test       # the skins' tests
+make test       # the plain Kotlin modules' tests
 make code-lines # each module's size
-make check      # what CI runs: tests, coverage, Lint and a build of the Compose libraries
+make check      # what CI runs: tests, coverage, Lint and a build of the Android libraries
 ```
 
 ## Licenses

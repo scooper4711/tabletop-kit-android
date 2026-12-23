@@ -25,3 +25,20 @@ What the Tableside Toolkit's Android apps share. Code moves here when a second a
 
 - **K3.1** An app takes the kit as a git submodule pinned to a commit, and builds its modules with the app's own
   versions of Kotlin, Compose and the Android Gradle plugin. Nothing is published to a package registry.
+
+## K4. Talking to a site
+
+- **K4.1** `http` sends requests over `https` only; an app has no way to allow anything else. A request with a body goes
+  only to the hosts the app names, and follows a redirect only to the same scheme, host and port.
+- **K4.2** Every request carries the user agent the app gives. How long a request may take is the app's to say.
+- **K4.3** No error and no `toString` shows an address, a header, a field's value or a library's own message.
+
+## K5. Files and accounts
+
+- **K5.1** `files` writes a file whole or not at all. An error about a file never shows a path or a library's own
+  message.
+- **K5.2** `accounts` keeps an account only sealed, and a file opens only with its own key and for the purpose it was
+  sealed for. A file that can't be opened is no account, never an error: the user signs in again.
+- **K5.3** The sealed file's layout doesn't change under an app that has one: a file Chronicle Keeper for Android sealed
+  before the code moved here opens.
+- **K5.4** The app names the file, the key, the purpose and the site; the kit has no default for any of them.
