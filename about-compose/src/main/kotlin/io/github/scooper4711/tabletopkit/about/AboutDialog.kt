@@ -38,6 +38,7 @@ fun AboutDialog(info: AboutInfo, onDismiss: () -> Unit) {
         Notices(info)
         Credits(info.credits)
         LicenseList(licenses.files, onShow = { shown = it })
+        Tip(info.tipUrl)
         Links(info)
     }
     shown?.let { file -> LicenseDialog(licenses, file, onDismiss = { shown = null }) }
@@ -62,6 +63,13 @@ private fun LicenseList(files: List<String>, onShow: (String) -> Unit) {
     if (files.isEmpty()) return
     Heading(R.string.tabletopkit_about_licenses)
     files.forEach { file -> TextButton(onClick = { onShow(file) }) { Text(Licenses.title(file)) } }
+}
+
+@Composable
+private fun Tip(url: String) {
+    if (url.isEmpty()) return
+    Paragraph(stringResource(R.string.tabletopkit_about_tip_note))
+    OutsideLink(R.string.tabletopkit_about_tip, url)
 }
 
 @Composable

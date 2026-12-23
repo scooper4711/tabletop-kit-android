@@ -9,14 +9,16 @@ repository holds what they share, so a fix is made once.
 - `skins/`: tabletop-kit's skin data (`skins.json`, format 1) read strictly, and the arithmetic of drawing it. Plain
   Kotlin, tested against the fixtures tabletop-kit's own encoder writes.
 - `skin-compose/`: a skin's faces drawn in Jetpack Compose.
-- `about-compose/`: the About screen, with Paizo's notices, an app's credits and links, and the licenses in its assets. Its
-  words are those of tabletop-kit's `AppNotices`; a change to Paizo's notices is made in both.
+- `about-compose/`: the About screen, with Paizo's notices, an app's credits and links, the licenses in its assets and
+  a tip link, which an app leaves out by giving no address. Its words are those of tabletop-kit's `AppNotices`; a
+  change to Paizo's notices is made in both.
 - `build-logic/`: the Gradle conventions. `tabletopkit.kotlin-module`, for a plain Kotlin module: tests on JUnit,
   shipped code held to Java 8's library, and a build that fails under 80% of lines or branches.
   `tabletopkit.code-limits`, for every module: the Swift repos' SwiftLint limits (lines of 120, files of 300,
   functions of 30, classes of 250, cyclomatic complexity 10, 4 parameters) through detekt and a file-length check, run
   by `codeLimits` as part of `check`. Test code is held to line length and complexity only. Proving it after a detekt
-  bump is in [docs/code-limits.md](docs/code-limits.md).
+  bump is in [docs/code-limits.md](docs/code-limits.md). `make hooks`, once per clone, runs them before each commit
+  with Kotlin in it.
 
 ## Using it
 

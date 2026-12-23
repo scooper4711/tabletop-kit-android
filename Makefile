@@ -2,7 +2,7 @@
 export JAVA_HOME ?= /opt/homebrew/opt/openjdk@21
 export ANDROID_HOME ?= /opt/homebrew/share/android-commandlinetools
 
-.PHONY: test check code-lines clean
+.PHONY: test check limits hooks code-lines clean
 
 test: ## The skins' tests, on this machine (no emulator)
 	./gradlew :kit-skins:test
@@ -12,6 +12,12 @@ check: code-lines ## What CI runs: tests, coverage, code limits, Lint and a buil
 	scripts/test-fetch-bundle.sh
 	./gradlew :kit-skins:check :kit-skin-compose:codeLimits :kit-skin-compose:lintDebug :kit-skin-compose:assembleDebug \
 		:kit-about-compose:codeLimits :kit-about-compose:lintDebug :kit-about-compose:assembleDebug
+
+limits: ## The code limits (the Swift repos' SwiftLint limits) of every module, as the pre-commit hook runs them
+	./gradlew --quiet :kit-skins:codeLimits :kit-skin-compose:codeLimits :kit-about-compose:codeLimits
+
+hooks: ## Use the repo's git hooks (.githooks): before a commit with Kotlin in it, `make limits`
+	git config core.hooksPath .githooks
 
 code-lines: ## Each module's lines of code; fails when one is over 5,000
 	ruby scripts/code-lines.rb --ext kt --module skins=skins/src/main --module skin-compose=skin-compose/src/main \
