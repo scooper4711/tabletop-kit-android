@@ -37,7 +37,9 @@ The app's version catalog (`gradle/libs.versions.toml`) must have the entries th
 
 - `make-release-key.sh` makes the key that signs every release, once (`KEYSTORE`, `SERVICE` and `ALIAS` have no defaults);
 - `check-release-signer.sh <apk> <release-key.sha256>` fails unless the APK is signed by the pinned key alone;
-- `attach-release-apk.sh <apk> <name> <title>` puts the APK and its SHA-256 on the draft release of the app's `VERSION`.
+- `attach-release-apk.sh <apk> <name> <title>` puts the APK and its SHA-256 on the draft release of the app's `VERSION`;
+- `fetch-bundle.sh <repository> <asset> <pin file> <folder> <part>...` fetches the private bundle an app pins by tag and
+  SHA-256, for its release job. `scripts/test-fetch-bundle.sh` tests it without a network.
 
 ## Module size
 

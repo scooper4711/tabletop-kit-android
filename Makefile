@@ -9,6 +9,7 @@ test: ## The skins' tests, on this machine (no emulator)
 
 check: code-lines ## What CI runs: tests, coverage, code limits, Lint and a build of the Compose library
 	ruby scripts/test-code-lines.rb
+	scripts/test-fetch-bundle.sh
 	./gradlew :kit-skins:check :kit-skin-compose:codeLimits :kit-skin-compose:lintDebug :kit-skin-compose:assembleDebug
 
 code-lines: ## Each module's lines of code; fails when one is over 5,000
