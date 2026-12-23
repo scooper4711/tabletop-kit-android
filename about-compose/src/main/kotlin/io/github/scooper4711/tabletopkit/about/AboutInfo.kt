@@ -15,6 +15,8 @@ data class AboutInfo(
     /** Where to reach the author, which the Community Use Policy requires. */
     val contactUrl: String,
     val privacyUrl: String,
+    /** Where to leave a tip. Empty leaves the note and the link out, for a store that doesn't allow them. */
+    val tipUrl: String,
     /** The assets folder with the full texts of the licenses, a file each, named as its title. */
     val licensesFolder: String
 )

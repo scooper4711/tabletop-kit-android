@@ -10,6 +10,9 @@
     <string name="tabletopkit_about_credits">Credits</string>
     <string name="tabletopkit_about_licenses">Licenses</string>
     <string name="tabletopkit_about_license_unreadable">This license\'s text couldn\'t be read.</string>
+    <!-- Not in the Apple apps' About: Apple restricts links to outside payment pages (guideline 3.1.1). -->
+    <string name="tabletopkit_about_tip_note">The app is free and always will be. If it saves you time and you would like to say thanks, you can leave a tip on Ko-fi. A donation is entirely optional and unlocks nothing.</string>
+    <string name="tabletopkit_about_tip">Leave a Tip on Ko-fi</string>
     <string name="tabletopkit_about_links">Links</string>
     <string name="tabletopkit_about_policy">Paizo\'s Community Use Policy</string>
     <string name="tabletopkit_about_paizo">paizo.com</string>
