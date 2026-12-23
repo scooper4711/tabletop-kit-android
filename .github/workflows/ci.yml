@@ -36,6 +36,10 @@ jobs:
           ruby scripts/test-code-lines.rb
           make code-lines
 
+      # With a stand-in for gh: no bundle and no token here.
+      - name: Test the bundle's fetch script
+        run: scripts/test-fetch-bundle.sh
+
       - name: Test the skins, with coverage and code limits
         run: ./gradlew :kit-skins:check --console=plain
 
