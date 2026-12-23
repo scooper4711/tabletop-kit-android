@@ -25,3 +25,10 @@ What the Tableside Toolkit's Android apps share. Code moves here when a second a
 
 - **K3.1** An app takes the kit as a git submodule pinned to a commit, and builds its modules with the app's own
   versions of Kotlin, Compose and the Android Gradle plugin. Nothing is published to a package registry.
+
+## K4. Talking to a site
+
+- **K4.1** `http` sends requests over `https` only; an app has no way to allow anything else. A request with a body goes
+  only to the hosts the app names, and follows a redirect only to the same scheme, host and port.
+- **K4.2** Every request carries the user agent the app gives. How long a request may take is the app's to say.
+- **K4.3** No error and no `toString` shows an address, a header, a field's value or a library's own message.

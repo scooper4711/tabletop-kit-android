@@ -11,6 +11,10 @@
 - `skin-compose/` (project `:kit-skin-compose`): an Android library. `SkinPictures` decodes the pieces once and
   keeps tinted copies; `Modifier.skinFace` draws a face's layers; `SkinInked` gives what is drawn on a face its
   ink; `Skin` and `LocalSkin` carry the skin the screens wear.
+- `http/` (project `:kit-http`, package `io.github.scooper4711.tabletopkit.http`): plain Kotlin. `HttpClient` is the
+  seam an app's code asks through, `OkHttpHttpClient` the real one and `PacedHttpClient` a wrapper that keeps a pace.
+  What only the tests may change (plain `http`, the name lookup) is in the internal `ClientSettings`. The code came
+  from Chronicle Keeper for Android.
 - `build-logic/`: an included build with the convention plugins, written as classes. It compiles against the
   Kotlin Gradle plugin of the kit's own catalog and runs with the one the applying build brings.
 
