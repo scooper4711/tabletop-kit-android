@@ -41,7 +41,7 @@ jobs:
         run: scripts/test-fetch-bundle.sh
 
       - name: Test the plain Kotlin modules, with coverage and code limits
-        run: ./gradlew :kit-skins:check :kit-http:check :kit-files:check --console=plain
+        run: ./gradlew :kit-skins:check :kit-http:check :kit-files:check :kit-accounts:check --console=plain
 
       # Sonar reads the coverage of the modules the build holds to a gate, as JaCoCo's XML; the folders are kept.
       - name: Keep the coverage for SonarCloud
@@ -52,12 +52,20 @@ jobs:
             skins/build/reports/jacoco/test/jacocoTestReport.xml
             http/build/reports/jacoco/test/jacocoTestReport.xml
             files/build/reports/jacoco/test/jacocoTestReport.xml
+            accounts/build/reports/jacoco/test/jacocoTestReport.xml
           if-no-files-found: error
 
       - name: Code limits, Lint and a build of the Compose libraries
         run: >-
           ./gradlew :kit-skin-compose:codeLimits :kit-skin-compose:lintDebug :kit-skin-compose:assembleDebug
           :kit-about-compose:codeLimits :kit-about-compose:lintDebug :kit-about-compose:assembleDebug --console=plain
+
+      # The instrumented tests are only built: the Android Keystore needs a device.
+      - name: Code limits, tests, Lint and a build of the accounts' Android side
+        run: >-
+          ./gradlew :kit-accounts-android:codeLimits :kit-accounts-android:testDebugUnitTest
+          :kit-accounts-android:lintDebug :kit-accounts-android:assembleDebug
+          :kit-accounts-android:assembleDebugAndroidTest --console=plain
 
       - name: Keep the reports of a failed run
         if: failure()
@@ -69,6 +77,8 @@ jobs:
             skin-compose/build/reports
             http/build/reports
             files/build/reports
+            accounts/build/reports
+            accounts-android/build/reports
           if-no-files-found: ignore
 
   sonar:

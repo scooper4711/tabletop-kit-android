@@ -17,6 +17,10 @@
   from Chronicle Keeper for Android.
 - `files/` (project `:kit-files`, package `io.github.scooper4711.tabletopkit.files`): plain Kotlin, `AtomicFile` and
   `StorageError`.
+- `accounts/` (project `:kit-accounts`, package `io.github.scooper4711.tabletopkit.accounts`): plain Kotlin.
+  `SealedCredentialFile` is the store, `SealedAccount` the file's layout, `CredentialKey` where the key comes from.
+- `accounts-android/` (project `:kit-accounts-android`): an Android library with `KeystoreCredentialKey` and
+  `DeviceCredentials` only, so that everything with logic in it is tested on the JDK.
 - `build-logic/`: an included build with the convention plugins, written as classes. It compiles against the
   Kotlin Gradle plugin of the kit's own catalog and runs with the one the applying build brings.
 

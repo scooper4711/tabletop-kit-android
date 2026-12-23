@@ -35,4 +35,10 @@ What the Tableside Toolkit's Android apps share. Code moves here when a second a
 
 ## K5. Files and accounts
 
-- **K5.1** `files` writes a file whole or not at all. An error about a file never shows a path or a library's own message.
+- **K5.1** `files` writes a file whole or not at all. An error about a file never shows a path or a library's own
+  message.
+- **K5.2** `accounts` keeps an account only sealed, and a file opens only with its own key and for the purpose it was
+  sealed for. A file that can't be opened is no account, never an error: the user signs in again.
+- **K5.3** The sealed file's layout doesn't change under an app that has one: a file Chronicle Keeper for Android sealed
+  before the code moved here opens.
+- **K5.4** The app names the file, the key, the purpose and the site; the kit has no default for any of them.
