@@ -1,14 +1,18 @@
 package io.github.scooper4711.tabletopkit.http
 
+import java.io.IOException
+import java.util.concurrent.TimeUnit
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.SocketEffect
+import okhttp3.Dns
 import okhttp3.Protocol
 
 /**
@@ -37,7 +41,10 @@ class RequestSentOnceTest {
         }
     }
 
-    /** A GOAWAY: the site closes the connection in an orderly way, with the request under way. */
+    /**
+     * A GOAWAY: the site closes the connection in an orderly way, with the request under way. This passes with OkHttp's
+     * own retry on as well: it is here to keep the count at one, not as proof of the setting.
+     */
     @Test
     fun nothingIsSentAgainWhenTheSiteSaysGoodbye() = runTest {
         forEachWay { method, protocol ->
@@ -45,7 +52,7 @@ class RequestSentOnceTest {
             val server = siteThatAnswersThen(protocol, goodbye)
             val client = clientWithAKeptConnection(server, protocol)
             runCatching { client.send(request(method, server)) }
-            assertEquals(2, server.requestCount, "$method, $protocol")
+            assertArrived(2, server, "$method, $protocol")
         }
     }
 
@@ -56,11 +63,14 @@ class RequestSentOnceTest {
             val server = siteThatAnswersThen(protocol, invitation)
             val response = clientWithAKeptConnection(server, protocol).send(request(method, server))
             assertEquals(code, response.statusCode, "$method, $protocol")
-            assertEquals(2, server.requestCount, "$code, $method, $protocol")
+            assertArrived(2, server, "$code, $method, $protocol")
         }
     }
 
-    /** The site has closed the connection while nothing was sent: the form takes a new one, and arrives. */
+    /**
+     * The site has closed the connection while nothing was sent: the form takes a new one, and arrives. Over HTTP/1.1
+     * it fails without the client's own idle time; over HTTP/2 OkHttp notices the closed connection by itself.
+     */
     @Test
     fun aFormAfterAQuietWhileTakesANewConnection() = runTest {
         for (protocol in PROTOCOLS) {
@@ -71,13 +81,23 @@ class RequestSentOnceTest {
             client.send(HttpRequest(sites.address(server)))
             Thread.sleep(500)
             assertEquals("in", client.send(request("POST", server)).text, "$protocol")
-            assertEquals(2, server.requestCount, "$protocol")
+            assertArrived(2, server, "$protocol")
         }
     }
 
     @Test
     fun anIdleConnectionIsLetGoAfterFiveSeconds() {
         assertEquals(java.time.Duration.ofSeconds(5), ClientSettings().idleTime)
+    }
+
+    /** What OkHttp throws now and then when an HTTP/2 connection closes while the request is written. */
+    @Test
+    fun aFailureTheLibraryDoesNotNameIsALostConnection() = runTest {
+        val settings = ClientSettings(dns = Dns { throw IOException("closed") }, allowsCleartext = true)
+        val failure = assertFailsWith<ConnectionError> {
+            sites.client(settings = settings).send(HttpRequest("http://${LocalSites.ALPHA}/"))
+        }
+        assertEquals(ConnectionError(ConnectionError.Code.NetworkConnectionLost), failure)
     }
 
     private fun hangingUp(): MockResponse = MockResponse.Builder().onResponseStart(SocketEffect.CloseSocket()).build()
@@ -88,7 +108,14 @@ class RequestSentOnceTest {
         val client = clientWithAKeptConnection(server, protocol)
         val failure = assertFailsWith<ConnectionError>("$method, $protocol") { client.send(request(method, server)) }
         assertTrue(failure.code in LOST, "$failure, $method, $protocol")
-        assertEquals(2, server.requestCount, "$method, $protocol")
+        assertArrived(2, server, "$method, $protocol")
+    }
+
+    /** Waits for `count` requests, and then for a quiet moment: the server may count one just after it answers. */
+    private fun assertArrived(count: Int, server: MockWebServer, message: String) {
+        val arrived = (1..count).count { server.takeRequest(5, TimeUnit.SECONDS) != null }
+        assertEquals(count, arrived, message)
+        assertNull(server.takeRequest(100, TimeUnit.MILLISECONDS), "one more, $message")
     }
 
     private suspend fun forEachWay(check: suspend (method: String, protocol: Protocol) -> Unit) {
