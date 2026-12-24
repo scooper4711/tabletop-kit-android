@@ -46,3 +46,10 @@ What the Tableside Toolkit's Android apps share. Code moves here when a second a
 - **K5.3** The sealed file's layout doesn't change under an app that has one: a file Chronicle Keeper for Android sealed
   before the code moved here opens.
 - **K5.4** The app names the file, the key, the purpose and the site; the kit has no default for any of them.
+- **K5.5** After a site refused the kept password, only the user's own sign-in sends one, also after a restart, until
+  the user signs in or out. A refusal is only an answer the app recognizes as one.
+- **K5.6** Without an answer, the kept password is sent at most twice in one run of the app, whatever retries it. After
+  that, a button the user presses may send it once more each time. A cancel after the request left counts as sent.
+- **K5.7** One sign-in runs at a time, and other callers get its answer. An answer about an account that has changed
+  meanwhile is dropped.
+- **K5.8** What is stored about a refusal is a yes or a no: never the password or anything made from it.

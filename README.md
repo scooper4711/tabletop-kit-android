@@ -22,7 +22,9 @@ repository holds what they share, so a fix is made once.
   its files, whose message never holds a path. No dependencies.
 - `accounts/`: the email address and password an app signs in to a site with, sealed in one file with AES-256-GCM. The
   app gives the file, the key and what the account is for (`AccountPurpose`); the key comes in from outside, so it is
-  all tested on the JDK. Needs `files/`.
+  all tested on the JDK. `KeptPassword` is the only way to send the kept password: one that the site refused isn't
+  sent again until the user signs in or out, also not at the next launch. Its test fixtures have a made-up site that
+  counts sign-ins: `testImplementation(testFixtures(project(":kit-accounts")))`. Needs `files/`.
 - `accounts-android/`: that key in the Android Keystore, and `DeviceCredentials`, which makes the store. Needs
   `accounts/`. Its instrumented tests are compiled by the check, and need a device to run.
 - `build-logic/`: the Gradle conventions. `tabletopkit.kotlin-module`, for a plain Kotlin module: tests on JUnit,
@@ -56,6 +58,7 @@ The app's version catalog (`gradle/libs.versions.toml`) must have the entries of
 the modules it includes name:
 
 - `http`: `coroutines-core`, `coroutines-test`, `okhttp` and `okhttp-mockwebserver`;
+- `accounts`: `coroutines-core` and `coroutines-test`;
 - `accounts-android`: `androidx-test-runner`, `androidx-test-junit` and the plugin `android-library`.
 
 ## Release scripts

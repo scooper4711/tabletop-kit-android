@@ -21,6 +21,11 @@
   `StorageError`.
 - `accounts/` (project `:kit-accounts`, package `io.github.scooper4711.tabletopkit.accounts`): plain Kotlin.
   `SealedCredentialFile` is the store, `SealedAccount` the file's layout, `CredentialKey` where the key comes from.
+  `KeptPassword` is the fence around the kept password, by the rule of tabletop-kit#262, and `RefusalMark` what it
+  remembers across launches: a yes or a no. The Swift's also stores the date of the Keychain's item, since a new
+  password can arrive from another device; here the account never leaves the device. Where the Swift throws a
+  cancellation because the account changed meanwhile, this throws `AccountChanged`: a cancellation nobody asked for
+  would end the caller's coroutine without a word.
 - `accounts-android/` (project `:kit-accounts-android`): an Android library with `KeystoreCredentialKey` and
   `DeviceCredentials` only, so that everything with logic in it is tested on the JDK.
 - `build-logic/`: an included build with the convention plugins, written as classes. It compiles against the
