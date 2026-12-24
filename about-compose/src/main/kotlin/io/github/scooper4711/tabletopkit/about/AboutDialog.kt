@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** The About screen (tabletop-kit's `AboutView`): Paizo's notices, credits, licenses and links. */
+/** The About screen (tabletop-kit's `AboutView`): the app's version, Paizo's notices, credits, licenses and links. */
 @Composable
 fun AboutDialog(info: AboutInfo, onDismiss: () -> Unit) {
     val assets = LocalContext.current.assets
@@ -46,7 +46,10 @@ fun AboutDialog(info: AboutInfo, onDismiss: () -> Unit) {
 
 @Composable
 private fun Notices(info: AboutInfo) {
+    val context = LocalContext.current
+    val version = remember(context) { AppVersion.of(context) }
     Paragraph(info.tagline)
+    version?.let { Paragraph(stringResource(R.string.tabletopkit_about_version, it.name, it.build)) }
     Paragraph(stringResource(R.string.tabletopkit_about_community_use, info.appName))
     Paragraph(stringResource(R.string.tabletopkit_about_trademark))
 }

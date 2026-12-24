@@ -9,9 +9,9 @@ repository holds what they share, so a fix is made once.
 - `skins/`: tabletop-kit's skin data (`skins.json`, format 1) read strictly, and the arithmetic of drawing it. Plain
   Kotlin, tested against the fixtures tabletop-kit's own encoder writes.
 - `skin-compose/`: a skin's faces drawn in Jetpack Compose.
-- `about-compose/`: the About screen, with Paizo's notices, an app's credits and links, the licenses in its assets and
-  a tip link, which an app leaves out by giving no address. Its words are those of tabletop-kit's `AppNotices`; a
-  change to Paizo's notices is made in both.
+- `about-compose/`: the About screen, with the installed app's version and build, Paizo's notices, an app's credits and
+  links, the licenses in its assets and a tip link, which an app leaves out by giving no address. Its words are those of
+  tabletop-kit's `AppNotices`; a change to Paizo's notices is made in both.
 - `http/`: an HTTP client for the apps that talk to a site, on OkHttp. `https` only, cookies in memory only, nothing
   cached, and a request with a body goes only to the hosts the app names, redirects included. A request is sent once
   for each `send`: **trying again after a lost connection is the app's to do**. `PacedHttpClient` sends
