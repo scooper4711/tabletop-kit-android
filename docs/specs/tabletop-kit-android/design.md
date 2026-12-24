@@ -14,7 +14,8 @@
 - `http/` (project `:kit-http`, package `io.github.scooper4711.tabletopkit.http`): plain Kotlin. `HttpClient` is the
   seam an app's code asks through, `OkHttpHttpClient` the real one and `PacedHttpClient` a wrapper that keeps a pace.
   What only the tests may change (plain `http`, the name lookup) is in the internal `ClientSettings`. The code came
-  from Chronicle Keeper for Android.
+  from Chronicle Keeper for Android. Two small classes keep OkHttp from sending a body again by itself (K4.4):
+  `SentOnceBody` for a closed connection and a 408, `NoRetryAfterABody` for a 503, where OkHttp doesn't ask the body.
 - `files/` (project `:kit-files`, package `io.github.scooper4711.tabletopkit.files`): plain Kotlin, `AtomicFile` and
   `StorageError`.
 - `accounts/` (project `:kit-accounts`, package `io.github.scooper4711.tabletopkit.accounts`): plain Kotlin.

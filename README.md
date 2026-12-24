@@ -13,7 +13,8 @@ repository holds what they share, so a fix is made once.
   a tip link, which an app leaves out by giving no address. Its words are those of tabletop-kit's `AppNotices`; a
   change to Paizo's notices is made in both.
 - `http/`: an HTTP client for the apps that talk to a site, on OkHttp. `https` only, cookies in memory only, nothing
-  cached, and a request with a body goes only to the hosts the app names, redirects included. `PacedHttpClient` sends
+  cached, and a request with a body goes only to the hosts the app names, redirects included, and only once for each
+  `send`. `PacedHttpClient` sends
   one request at a time with a pause between them. No error and no `toString` holds an address or a form's value. Its
   test fixtures have a `StubHttpClient` for an app's own tests:
   `testImplementation(testFixtures(project(":kit-http")))`.
