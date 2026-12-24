@@ -32,10 +32,10 @@ What the Tableside Toolkit's Android apps share. Code moves here when a second a
   only to the hosts the app names, and follows a redirect only to the same scheme, host and port.
 - **K4.2** Every request carries the user agent the app gives. How long a request may take is the app's to say.
 - **K4.3** No error and no `toString` shows an address, a header, a field's value or a library's own message.
-- **K4.4** A request with a body is sent once for each time the app sends it: also when the site closes a kept
-  connection without an answer, answers 408, or answers 503 and says to retry at once. Whether to try again is the
-  app's to say. Only a 307 or 308 to the same scheme, host and port (K4.1) sends it on. A request without a body may
-  be sent again by the library.
+- **K4.4** A request is sent once for each time the app sends it, over HTTP/2 and HTTP/1.1: also when the site closes a
+  connection without an answer, ends the request's stream, answers 408, or answers 503 and says to retry at once.
+  Trying again is the app's to do. Only a redirect sends a request on, a body only within K4.1.
+- **K4.5** A lost connection is told apart from other failures over HTTP/2 as over HTTP/1.1, so an app can try again.
 
 ## K5. Files and accounts
 
