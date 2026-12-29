@@ -81,11 +81,12 @@ class AnswerRulesTest {
     @Test
     fun refusesALongerAnswer() = runTest {
         val server = sites.start()
-        for (long in listOf(answer("0123456789a"), chunked("0123456789a"))) {
+        for (long in listOf(answer("0123456789a"), chunked("0123456789a"), answer("0123456789a", code = 403))) {
             server.enqueue(long)
-            assertFailsWith<AnswerTooLarge> {
+            val refused = assertFailsWith<AnswerTooLarge> {
                 sites.client().send(HttpRequest(sites.address(server), answerRules = tenBytes))
             }
+            assertEquals(long.code, refused.statusCode)
         }
     }
 

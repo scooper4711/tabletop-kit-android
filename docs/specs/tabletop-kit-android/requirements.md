@@ -38,7 +38,8 @@ What the Tableside Toolkit's Android apps share. Code moves here when a second a
 - **K4.5** A lost connection is told apart from other failures over HTTP/2 as over HTTP/1.1, so an app can try again.
 - **K4.6** A request can delete. It goes only to the hosts that may get a body, and never follows a redirect.
 - **K4.7** For each request the app can say how large the answer may be, counted unpacked, and that no redirect is
-  followed. An answer that is too large ends in an error of its own and is never held in memory whole.
+  followed. An answer that is too large ends in an error of its own, which carries the answer's status, and is never
+  held in memory whole.
 
 ## K5. Files and accounts
 
@@ -56,3 +57,18 @@ What the Tableside Toolkit's Android apps share. Code moves here when a second a
 - **K5.7** One sign-in runs at a time, and other callers get its answer. An answer about an account that has changed
   meanwhile is dropped.
 - **K5.8** What is stored about a refusal is a yes or a no: never the password or anything made from it.
+
+## K6. The hidden folder in Google Drive
+
+- **K6.1** `drive` lists, reads, adds and removes files in the app's own hidden folder, says whose Drive it is, and
+  does nothing else in it. A module that uses it gets no HTTP client along with it.
+- **K6.2** Everything goes to `www.googleapis.com`, with the app's name in the user agent and the token in the header.
+  No redirect is followed, and every answer has a size limit.
+- **K6.3** A failure is one of a fixed set, so an app can tell a full Drive, a refusal, a missing sign-in, no network
+  and "ask again later" apart. No error shows an address, a file's name, the token or Google's own words.
+- **K6.4** A list that broke off, or that the module can't read, is an error and never a shorter list. A folder with
+  more files than the app takes says so.
+- **K6.5** What may pass is tried five times in all, with growing waits: too many questions, a fault on Google's side, a
+  lost connection. A full Drive, a refusal and a missing network are said at once. A token that Google refuses is
+  replaced once; after that only the user can help.
+- **K6.6** No test talks to the real Drive. What Google's pages don't say is marked with a "(?)" in the made-up one.

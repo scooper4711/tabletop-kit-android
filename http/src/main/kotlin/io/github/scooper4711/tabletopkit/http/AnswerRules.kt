@@ -16,5 +16,8 @@ data class AnswerRules(val maximumBytes: Long? = null, val followsRedirects: Boo
     }
 }
 
-/** The answer was longer than the request's `AnswerRules` allow. Trying again would bring the same one. */
-class AnswerTooLarge : IOException("The server's answer is larger than the app takes.")
+/**
+ * The answer was longer than the request's `AnswerRules` allow. Its status tells whether it was what the app asked for
+ * or a long text about an error.
+ */
+class AnswerTooLarge(val statusCode: Int) : IOException("The server's answer is larger than the app takes.")

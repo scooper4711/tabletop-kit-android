@@ -16,7 +16,6 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
-import okhttp3.ResponseBody
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -165,13 +164,14 @@ class OkHttpHttpClient internal constructor(
         headers = response.headers.toMultimap().filterKeys { !it.equals("Set-Cookie", ignoreCase = true) }
             .mapValues { (_, values) -> values.joinToString(", ") },
         url = response.request.url,
-        data = bytes(response.body, maximumBytes)
+        data = bytes(response, maximumBytes)
     )
 
     /** The body whole, or `AnswerTooLarge` once one byte more than the most has come. */
-    private fun bytes(body: ResponseBody, maximumBytes: Long?): ByteArray {
+    private fun bytes(response: Response, maximumBytes: Long?): ByteArray {
+        val body = response.body
         if (maximumBytes != null && (body.contentLength() > maximumBytes || body.source().request(maximumBytes + 1))) {
-            throw AnswerTooLarge()
+            throw AnswerTooLarge(response.code)
         }
         return body.bytes()
     }
