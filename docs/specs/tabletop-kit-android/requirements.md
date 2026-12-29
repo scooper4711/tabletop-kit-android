@@ -38,7 +38,8 @@ What the Tableside Toolkit's Android apps share. Code moves here when a second a
 - **K4.5** A lost connection is told apart from other failures over HTTP/2 as over HTTP/1.1, so an app can try again.
 - **K4.6** A request can delete. It goes only to the hosts that may get a body, and never follows a redirect.
 - **K4.7** For each request the app can say how large the answer may be, counted unpacked, and that no redirect is
-  followed. An answer that is too large ends in an error of its own and is never held in memory whole.
+  followed. An answer that is too large ends in an error of its own, which carries the answer's status, and is never
+  held in memory whole.
 
 ## K5. Files and accounts
 
