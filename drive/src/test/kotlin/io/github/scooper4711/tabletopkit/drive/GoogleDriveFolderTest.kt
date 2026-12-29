@@ -116,6 +116,16 @@ class GoogleDriveFolderTest {
     }
 
     @Test
+    fun anIdNeverLeadsElsewhere() = runTest {
+        for (id in listOf("..", ".", "", "a/b", "a?b", "%2E%2E", "trash", "generateIds")) {
+            val file = DriveFile(id, "a")
+            assertEquals(DriveError.Code.Unreadable, code { folder.remove(file) }, id)
+            assertEquals(DriveError.Code.Unreadable, code { folder.read(file, 10) }, id)
+        }
+        assertEquals(emptyList(), drive.calls)
+    }
+
+    @Test
     fun aRemovalWhoseAnswerIsLostIsDone() = runTest {
         val file = drive.put("a")
         drive.troubles += MadeUpDrive.Trouble.LostAfter

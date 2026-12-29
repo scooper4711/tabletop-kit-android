@@ -55,8 +55,8 @@ internal object DriveAnswers {
 
     private fun file(value: JsonElement): DriveFile {
         val file = value as? JsonObject ?: unreadable()
-        val id = file.text("id")?.takeIf { ID.matches(it) } ?: unreadable()
-        return DriveFile(id, file.text("name") ?: unreadable())
+        val read = DriveFile(file.text("id") ?: unreadable(), file.text("name") ?: unreadable())
+        return if (read.hasUsableId) read else unreadable()
     }
 
     private fun json(answer: HttpResponse): JsonObject = parsed(answer.data) ?: unreadable()
@@ -74,7 +74,4 @@ internal object DriveAnswers {
     private fun unreadable(): Nothing = throw DriveError(DriveError.Code.Unreadable)
 
     private val TOO_FAST = setOf("rateLimitExceeded", "userRateLimitExceeded")
-
-    /** An ID becomes part of an address, and must not lead to another one. */
-    private val ID = Regex("[A-Za-z0-9_-]+")
 }

@@ -75,7 +75,11 @@ class GoogleDriveFolder internal constructor(
 
     private fun pageToken(token: String?): String = token?.let { "&pageToken=${encoded(it)}" }.orEmpty()
 
-    private fun address(file: DriveFile): String = "$API/files/${encoded(file.id)}"
+    /** An app can make a `DriveFile` itself, so its ID is checked here too, not only in Google's answers. */
+    private fun address(file: DriveFile): String {
+        if (!file.hasUsableId) throw DriveError(DriveError.Code.Unreadable)
+        return "$API/files/${file.id}"
+    }
 
     /** The file's name and its bytes as the two parts Drive wants. */
     private fun parts(name: String, bytes: ByteArray, boundary: String): ByteArray {

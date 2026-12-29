@@ -35,7 +35,15 @@ interface DriveFolder {
 }
 
 /** A file in the folder. */
-data class DriveFile(val id: String, val name: String)
+data class DriveFile(val id: String, val name: String) {
+    /** The ID becomes part of an address: it must not lead to another one, nor be a word that is one there. */
+    internal val hasUsableId get() = ID.matches(id) && id !in ADDRESSES
+
+    private companion object {
+        val ID = Regex("[A-Za-z0-9_-]+")
+        val ADDRESSES = setOf("trash", "generateIds")
+    }
+}
 
 /**
  * The folder's files, and whether that is all of them. It isn't when the folder holds more than the app takes: then
@@ -48,6 +56,6 @@ interface DriveTokens {
     /** The token to use now. Throws a `DriveError` with `SignInNeeded` when only the user can give one. */
     suspend fun current(): String
 
-    /** Another token, after Google refused this one. */
+    /** Another token, after Google refused this one. From then on `current` gives the new one too. */
     suspend fun replacing(refused: String): String
 }
