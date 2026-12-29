@@ -27,6 +27,10 @@ repository holds what they share, so a fix is made once.
   counts sign-ins: `testImplementation(testFixtures(project(":kit-accounts")))`. Needs `files/`.
 - `accounts-android/`: that key in the Android Keystore, and `DeviceCredentials`, which makes the store. Needs
   `accounts/`. Its instrumented tests are compiled by the check, and need a device to run.
+- `drive/`: the app's own hidden folder in the user's Google Drive: list, read, add and remove files, and whose Drive it
+  is. The app gives the token (`DriveTokens`); tries, waits and the kinds of failure are the module's. Its test fixtures
+  have a `MadeUpDrive` that fills up, gets busy, loses answers and refuses access:
+  `testImplementation(testFixtures(project(":kit-drive")))`. Needs `http/`.
 - `build-logic/`: the Gradle conventions. `tabletopkit.kotlin-module`, for a plain Kotlin module: tests on JUnit,
   shipped code held to Java 8's library, and a build that fails under 80% of lines or branches.
   `tabletopkit.code-limits`, for every module: the Swift repos' SwiftLint limits (lines of 120, files of 300,
@@ -44,7 +48,7 @@ built with the app's own versions of Kotlin, Compose and the Android Gradle plug
 // settings.gradle.kts
 pluginManagement { includeBuild("kit/build-logic") }
 include(":kit-skins", ":kit-skin-compose", ":kit-about-compose", ":kit-http", ":kit-files")
-include(":kit-accounts", ":kit-accounts-android")
+include(":kit-accounts", ":kit-accounts-android", ":kit-drive")
 project(":kit-skins").projectDir = file("kit/skins")
 project(":kit-skin-compose").projectDir = file("kit/skin-compose")
 project(":kit-about-compose").projectDir = file("kit/about-compose")
@@ -52,6 +56,7 @@ project(":kit-http").projectDir = file("kit/http")
 project(":kit-files").projectDir = file("kit/files")
 project(":kit-accounts").projectDir = file("kit/accounts")
 project(":kit-accounts-android").projectDir = file("kit/accounts-android")
+project(":kit-drive").projectDir = file("kit/drive")
 ```
 
 The app's version catalog (`gradle/libs.versions.toml`) must have the entries of this repository's own catalog that
@@ -59,6 +64,7 @@ the modules it includes name:
 
 - `http`: `coroutines-core`, `coroutines-test`, `okhttp` and `okhttp-mockwebserver`;
 - `accounts`: `coroutines-core` and `coroutines-test`;
+- `drive`: `serialization-json` and `coroutines-test`, and what `http` names;
 - `accounts-android`: `androidx-test-runner`, `androidx-test-junit` and the plugin `android-library`.
 
 ## Release scripts
