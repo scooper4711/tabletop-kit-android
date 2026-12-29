@@ -34,6 +34,9 @@ class GoogleDriveFolder internal constructor(
         return list("&q=${encoded("name = '$quoted'")}").files.filter { it.name == name }
     }
 
+    override suspend fun has(file: DriveFile): Boolean =
+        unlessGone { requests.send(DriveQuestion("${address(file)}?fields=id")) }
+
     override suspend fun read(file: DriveFile, maximumBytes: Long): ByteArray {
         val most = maxOf(maximumBytes, ERROR_BYTES)
         val bytes = requests.send(DriveQuestion("${address(file)}?alt=media", maximumBytes = most)).data
@@ -54,11 +57,16 @@ class GoogleDriveFolder internal constructor(
     }
 
     override suspend fun remove(file: DriveFile) {
-        try {
-            requests.send(DriveQuestion(address(file), HttpMethod.Delete))
-        } catch (failure: DriveError) {
-            if (failure.code != DriveError.Code.NotThere) throw failure
-        }
+        unlessGone { requests.send(DriveQuestion(address(file), HttpMethod.Delete)) }
+    }
+
+    /** Makes the call. False when Drive says that the file isn't there; any other failure is thrown. */
+    private suspend fun unlessGone(call: suspend () -> Unit): Boolean = try {
+        call()
+        true
+    } catch (failure: DriveError) {
+        if (failure.code != DriveError.Code.NotThere) throw failure
+        false
     }
 
     private suspend fun list(query: String): DriveList {

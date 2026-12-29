@@ -33,7 +33,10 @@
   failure into a `DriveError`, `Patience` counts the tries, and `DriveAnswers` reads Google's JSON. The token comes from
   the app's `DriveTokens`, so nothing here needs Android. A file is never changed, only added and removed: version 3 of
   Google's interface can't refuse a write that comes too late. An addition whose answer got lost is made again and is
-  then there twice, so an app must take two files of one name for the same.
+  then there twice, so an app must take two files of one name for the same. `SharedFolder` is what an app with several
+  devices uses beside it: a mark in the folder, known by its ID and not by what is in it, tells whether the folder is
+  still the same one. A removal takes the marks first and the known one last of them, which is how it can tell later
+  whether it was finished or another device has started again.
 - `build-logic/`: an included build with the convention plugins, written as classes. It compiles against the
   Kotlin Gradle plugin of the kit's own catalog and runs with the one the applying build brings.
 

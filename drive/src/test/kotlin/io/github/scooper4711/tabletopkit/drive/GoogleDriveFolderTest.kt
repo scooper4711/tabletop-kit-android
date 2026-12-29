@@ -110,7 +110,9 @@ class GoogleDriveFolderTest {
     @Test
     fun aFileThatIsGone() = runTest {
         val file = drive.put("a")
+        assertTrue(folder.has(file))
         drive.empty()
+        assertFalse(folder.has(file))
         assertEquals(DriveError.Code.NotThere, code { folder.read(file, 10) })
         folder.remove(file)
     }
@@ -121,6 +123,7 @@ class GoogleDriveFolderTest {
             val file = DriveFile(id, "a")
             assertEquals(DriveError.Code.Unreadable, code { folder.remove(file) }, id)
             assertEquals(DriveError.Code.Unreadable, code { folder.read(file, 10) }, id)
+            assertEquals(DriveError.Code.Unreadable, code { folder.has(file) }, id)
         }
         assertEquals(emptyList(), drive.calls)
     }
