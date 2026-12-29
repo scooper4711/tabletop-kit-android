@@ -4,6 +4,10 @@ import java.net.URLEncoder
 
 /** The network access an app needs. Tests replace it with a stub; the real one is `OkHttpHttpClient`. */
 interface HttpClient {
+    /**
+     * The site's answer, whatever its status. Throws `ConnectionError` when none came, and `AnswerTooLarge` for one
+     * past the request's `AnswerRules`.
+     */
     suspend fun send(request: HttpRequest): HttpResponse
 
     /**
@@ -17,10 +21,13 @@ interface HttpClient {
     fun forgetSession()
 }
 
-/** The two methods the apps' sites are asked with. */
+/** The methods the apps' sites are asked with. */
 enum class HttpMethod(val text: String) {
     Get("GET"),
-    Post("POST")
+    Post("POST"),
+
+    /** Never has a body, goes only where a body may go, and never follows a redirect: it would delete there. */
+    Delete("DELETE")
 }
 
 /**
@@ -32,7 +39,8 @@ class HttpRequest(
     val url: String,
     val method: HttpMethod = HttpMethod.Get,
     val headers: Map<String, String> = emptyMap(),
-    body: ByteArray? = null
+    body: ByteArray? = null,
+    val answerRules: AnswerRules = AnswerRules()
 ) {
     private val bodyBytes = body?.copyOf()
 
