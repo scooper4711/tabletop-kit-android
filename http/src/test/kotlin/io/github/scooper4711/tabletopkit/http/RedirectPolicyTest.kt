@@ -55,6 +55,30 @@ class RedirectPolicyTest {
         for (target in elsewhere) assertNull(next(policy, request, 307, target), "target $target")
     }
 
+    private fun signedIn(url: String) = Request.Builder().url(url)
+        .header("authorization", "Bearer made-up").header("Cookie", "a=b").header("Accept", "text/plain").build()
+
+    @Test
+    fun whatARequestSignsInWithIsNotSentToAnotherSchemeHostOrPort() {
+        val policy = RedirectPolicy(allowsCleartext = true)
+        val elsewhere = listOf(
+            "http://alpha.example.org/a" to "http://beta.example.org/a",
+            "http://alpha.example.org/a" to "http://alpha.example.org:8080/a",
+            "http://alpha.example.org:8443/a" to "https://alpha.example.org:8443/a"
+        )
+        for ((address, target) in elsewhere) {
+            val followed = next(policy, signedIn(address), 302, target)
+            assertEquals(listOf("Accept"), followed?.headers?.names()?.toList(), "target $target")
+        }
+    }
+
+    @Test
+    fun whatARequestSignsInWithGoesOnAtTheSameSite() {
+        val request = signedIn("https://alpha.example.org/a")
+        val followed = next(RedirectPolicy(allowsCleartext = false), request, 302, "/b")
+        assertEquals(request.headers, followed?.headers)
+    }
+
     @Test
     fun aRedirectThatIsNotOneIsNotFollowed() {
         val policy = RedirectPolicy(allowsCleartext = false)

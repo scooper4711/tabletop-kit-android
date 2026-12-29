@@ -135,6 +135,20 @@ class PasswordGateTest {
     }
 
     @Test
+    fun aTokenStaysAtItsSiteAlsoWhenTheRedirectsLeadHomeAgain() = runTest {
+        val alpha = sites.start()
+        val beta = sites.start()
+        alpha.enqueue(redirect(302, sites.address(beta, "/there", LocalSites.BETA)))
+        beta.enqueue(redirect(302, sites.address(alpha, "/home")))
+        alpha.enqueue(answer("home"))
+        val signedIn = mapOf("Authorization" to "Bearer made-up")
+        assertEquals("home", sites.client().send(HttpRequest(sites.address(alpha, "/here"), headers = signedIn)).text)
+        assertEquals("Bearer made-up", alpha.takeRequest().headers["Authorization"])
+        assertEquals(null, beta.takeRequest().headers["Authorization"])
+        assertEquals(null, alpha.takeRequest().headers["Authorization"])
+    }
+
+    @Test
     fun aRedirectWithoutALocationOrToNothingUsableIsTheAnswer() = runTest {
         val server = sites.start()
         server.enqueue(answer(code = 302))
