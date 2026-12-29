@@ -6,6 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import okio.Buffer
@@ -80,13 +81,33 @@ class AnswerRulesTest {
     @Test
     fun refusesALongerAnswer() = runTest {
         val server = sites.start()
-        val zipped = MockResponse.Builder().addHeader("Content-Encoding", "gzip").body(gzip("a".repeat(5_000))).build()
-        for (long in listOf(answer("0123456789a"), chunked("0123456789a"), zipped)) {
+        for (long in listOf(answer("0123456789a"), chunked("0123456789a"))) {
             server.enqueue(long)
             assertFailsWith<AnswerTooLarge> {
                 sites.client().send(HttpRequest(sites.address(server), answerRules = tenBytes))
             }
         }
+    }
+
+    /** What comes over the network is far below the limit, and what it unpacks to is far above. */
+    @Test
+    fun countsAnAnswerUnpacked() = runTest {
+        val server = sites.start()
+        val packed = gzip("a".repeat(5_000))
+        assertTrue(packed.size < 100)
+        repeat(2) {
+            server.enqueue(MockResponse.Builder().addHeader("Content-Encoding", "gzip").body(packed.copy()).build())
+        }
+        val request = { most: Long -> HttpRequest(sites.address(server), answerRules = AnswerRules(most)) }
+        assertFailsWith<AnswerTooLarge> { sites.client().send(request(100)) }
+        assertEquals(5_000, sites.client().send(request(5_000)).data.size)
+    }
+
+    @Test
+    fun aLimitIsASize() {
+        assertFailsWith<IllegalArgumentException> { AnswerRules(maximumBytes = -1) }
+        assertFailsWith<IllegalArgumentException> { AnswerRules(maximumBytes = Long.MAX_VALUE) }
+        assertEquals(0, AnswerRules(maximumBytes = 0).maximumBytes)
     }
 
     /** The whole answer would take the server 100 seconds, longer than the client waits. */

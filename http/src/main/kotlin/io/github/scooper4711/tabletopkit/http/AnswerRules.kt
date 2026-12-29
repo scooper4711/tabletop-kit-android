@@ -10,7 +10,11 @@ import java.io.IOException
  * @property followsRedirects whether a redirect is followed, as `OkHttpHttpClient` says. When it isn't, the redirect
  *   is the answer.
  */
-data class AnswerRules(val maximumBytes: Long? = null, val followsRedirects: Boolean = true)
+data class AnswerRules(val maximumBytes: Long? = null, val followsRedirects: Boolean = true) {
+    init {
+        require(maximumBytes == null || maximumBytes in 0 until Long.MAX_VALUE) { "Not a size: $maximumBytes" }
+    }
+}
 
 /** The answer was longer than the request's `AnswerRules` allow. Trying again would bring the same one. */
 class AnswerTooLarge : IOException("The server's answer is larger than the app takes.")

@@ -4,6 +4,10 @@ import java.net.URLEncoder
 
 /** The network access an app needs. Tests replace it with a stub; the real one is `OkHttpHttpClient`. */
 interface HttpClient {
+    /**
+     * The site's answer, whatever its status. Throws `ConnectionError` when none came, and `AnswerTooLarge` for one
+     * past the request's `AnswerRules`.
+     */
     suspend fun send(request: HttpRequest): HttpResponse
 
     /**
