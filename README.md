@@ -28,8 +28,9 @@ repository holds what they share, so a fix is made once.
 - `accounts-android/`: that key in the Android Keystore, and `DeviceCredentials`, which makes the store. Needs
   `accounts/`. Its instrumented tests are compiled by the check, and need a device to run.
 - `drive/`: the app's own hidden folder in the user's Google Drive: list, read, add and remove files, and whose Drive it
-  is. The app gives the token (`DriveTokens`); tries, waits and the kinds of failure are the module's. Its test fixtures
-  have a `MadeUpDrive` that fills up, gets busy, loses answers and refuses access:
+  is. The app gives the token (`DriveTokens`); tries, waits and the kinds of failure are the module's. `SharedFolder`
+  tells an app with several devices when the folder was emptied or is another account's, and removes the app's files.
+  Its test fixtures have a `MadeUpDrive` that fills up, gets busy, loses answers and refuses access:
   `testImplementation(testFixtures(project(":kit-drive")))`. Needs `http/`.
 - `build-logic/`: the Gradle conventions. `tabletopkit.kotlin-module`, for a plain Kotlin module: tests on JUnit,
   shipped code held to Java 8's library, and a build that fails under 80% of lines or branches.

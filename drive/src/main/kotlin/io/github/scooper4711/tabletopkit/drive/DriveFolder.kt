@@ -13,7 +13,7 @@ interface DriveFolder {
     /** The folder's files. A list that broke off on the way is an error, never a short list. */
     suspend fun list(): DriveList
 
-    /** The files with exactly this name. */
+    /** The files with exactly this name, 10,000 at the most. */
     suspend fun named(name: String): List<DriveFile>
 
     /** A file's bytes, `maximumBytes` at the most. */
