@@ -27,7 +27,8 @@ import kotlin.coroutines.resumeWithException
  * **The password goes only where `bodyHosts` says.** A request with a body (the sign-in form is one) is refused,
  * before anything is sent, when its host, as OkHttp reads the address, isn't in `bodyHosts`. OkHttp's own redirect
  * following is off: a request with a body follows a redirect only to the same scheme, host and port, and a
- * redirect from `https` to `http` is never followed. Nothing is logged, and no message of the library is passed on,
+ * redirect from `https` to `http` is never followed. An `Authorization` header isn't sent on to another scheme, host or
+ * port. Nothing is logged, and no message of the library is passed on,
  * since it can hold the address.
  *
  * **A request goes out once for each `send`,** redirects aside. OkHttp would send some again by itself, at once and
