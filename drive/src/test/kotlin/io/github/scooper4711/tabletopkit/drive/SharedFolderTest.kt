@@ -22,7 +22,13 @@ class SharedFolderTest {
         return object : DriveFolder by folder {
             override suspend fun add(name: String, bytes: ByteArray) = folder.also { reach("add") }.add(name, bytes)
             override suspend fun list() = folder.also { reach("list") }.list()
+            override suspend fun remove(file: DriveFile) = folder.also { reach("remove ${file.name}") }.remove(file)
         }
+    }
+
+    /** A Drive whose list of names is always too late. */
+    private fun lagging(): DriveFolder = object : DriveFolder by drive.folder() {
+        override suspend fun named(name: String) = emptyList<DriveFile>()
     }
 
     private fun isReady(known: KnownFolder, opening: Opening) = assertEquals(Opening.Ready(known), opening)
@@ -77,6 +83,29 @@ class SharedFolderTest {
         isReady(late, phone.open(late))
     }
 
+    @Test
+    fun aMarkWhoseAnswerWasLostIsTheSameFolder() = runTest {
+        val losing = interrupted("add") { drive.troubles += MadeUpDrive.Trouble.LostAfter }
+        val known = SharedFolder(losing, "fg").start()
+        assertEquals(listOf(MARK, MARK), drive.names)
+        assertEquals("file-1", known.mark)
+        isReady(known, tablet.open(KnownFolder("1001", "file-2")))
+        isReady(known, phone.open(known))
+    }
+
+    /** By the letters' numbers: "-", digits, capitals, "_", small letters. The same on a phone in any language. */
+    @Test
+    fun theLowerMarkIsTheSameInEveryLanguage() = runTest {
+        val order = listOf("-b", "1b", "Zb", "_b", "ab", "zB", "zb")
+        val folder = drive.folder()
+        for (from in order.indices) {
+            val left = object : DriveFolder by folder {
+                override suspend fun named(name: String) = order.drop(from).reversed().map { DriveFile(it, name) }
+            }
+            assertEquals(order[from], SharedFolder(left, "fg").start().mark)
+        }
+    }
+
     /** The lower mark is there, but not the known one: the folder was emptied all the same. */
     @Test
     fun twoMarksWithoutTheKnownOnePause() = runTest {
@@ -88,12 +117,11 @@ class SharedFolderTest {
 
     @Test
     fun aMarkIsKnownBeforeDriveListsIt() = runTest {
-        val folder = drive.folder()
-        val slow = object : DriveFolder by folder {
-            override suspend fun named(name: String) = emptyList<DriveFile>()
-        }
-        val known = SharedFolder(slow, "fg").start()
-        isReady(known, phone.open(known))
+        val late = SharedFolder(lagging(), "fg")
+        val known = late.start()
+        isReady(known, late.open(known))
+        assertEquals(Removal.Done, late.remove(known))
+        assertEquals(emptyList(), drive.names)
     }
 
     @Test
@@ -138,10 +166,13 @@ class SharedFolderTest {
     fun aRemovalThatBrokeOffGoesOn() = runTest {
         val known = phone.start()
         repeat(3) { drive.put("fg-lore-1-$it") }
-        val breaking = SharedFolder(interrupted("list") { drive.refusal = "domainPolicy" }, "fg")
-        assertFailsWith<DriveError> { breaking.remove(known) }
-        assertEquals(3, drive.names.size)
-        drive.refusal = null
+        // Before the mark is gone, then after it: with and without the known mark there is more to do.
+        for ((call, left) in listOf("remove $MARK" to 4, "remove fg-lore-1-0" to 3)) {
+            val breaking = SharedFolder(interrupted(call) { drive.refusal = "domainPolicy" }, "fg")
+            assertFailsWith<DriveError> { breaking.remove(known) }
+            assertEquals(left, drive.names.size)
+            drive.refusal = null
+        }
         assertEquals(Removal.Done, phone.remove(known))
         assertEquals(emptyList(), drive.names)
     }
@@ -152,8 +183,33 @@ class SharedFolderTest {
         drive.empty()
         tablet.start()
         drive.put("fg-lore-1-a")
-        assertEquals(Removal.Done, phone.remove(known))
+        assertEquals(Removal.StartedAgain, phone.remove(known))
         assertEquals(listOf(MARK, "fg-lore-1-a"), drive.names)
+    }
+
+    /** The other device starts again while this one asks: its file is in the list, so its mark must be seen too. */
+    @Test
+    fun aRemovalAsksForTheMarksLast() = runTest {
+        val known = phone.start()
+        drive.empty()
+        val meanwhile = interrupted("list") {
+            drive.put(MARK)
+            drive.put("fg-lore-1-a")
+        }
+        assertEquals(Removal.StartedAgain, SharedFolder(meanwhile, "fg").remove(known))
+        assertEquals(2, drive.names.size)
+    }
+
+    /** The list shows another device's mark, and this device's own isn't in it yet: nobody has started again. */
+    @Test
+    fun aRemovalTrustsTheMarkItselfToo() = runTest {
+        val known = phone.start()
+        val other = drive.put(MARK)
+        val late = object : DriveFolder by drive.folder() {
+            override suspend fun named(name: String) = listOf(other)
+        }
+        assertEquals(Removal.Done, SharedFolder(late, "fg").remove(known))
+        assertEquals(emptyList(), drive.names)
     }
 
     @Test

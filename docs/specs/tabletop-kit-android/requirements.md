@@ -75,5 +75,5 @@ What the Tableside Toolkit's Android apps share. Code moves here when a second a
   app pauses until the user decides. Neither ever means that something is deleted on the device.
 - **K6.7** Two devices that start at the same moment end up with the same folder, without asking the user.
 - **K6.8** A removal takes the app's own files only, and only from the account it was meant for. It can be broken off
-  and gone on with later, and it leaves a folder alone that another device has started since.
+  and gone on with later. It leaves a folder alone that another device has started since, and says so.
 - **K6.9** No test talks to the real Drive. What Google's pages don't say is marked with a "(?)" in the made-up one.

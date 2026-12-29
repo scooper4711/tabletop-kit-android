@@ -99,7 +99,9 @@ class MadeUpDrive {
 
     private fun file(request: HttpRequest, id: String): HttpResponse {
         val file = stored.firstOrNull { it.id == id } ?: return error(404, "notFound")
-        if (request.method != HttpMethod.Delete) return HttpResponse(file.bytes)
+        if (request.method != HttpMethod.Delete) {
+            return if (request.url.endsWith("?alt=media")) HttpResponse(file.bytes) else json(described(file))
+        }
         stored -= file
         // (?) That a file in this folder is removed as any other is.
         return HttpResponse(ByteArray(0), 204)
