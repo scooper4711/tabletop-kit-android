@@ -77,3 +77,6 @@ What the Tableside Toolkit's Android apps share. Code moves here when a second a
 - **K6.8** A removal takes the app's own files only, and only from the account it was meant for. It can be broken off
   and gone on with later. It leaves a folder alone that another device has started since, and says so.
 - **K6.9** No test talks to the real Drive. What Google's pages don't say is marked with a "(?)" in the made-up one.
+- **K6.10** The app asks Google for its hidden folder only, never for who the user is. A token is kept in memory, never
+  on disk, in a log or in an error. A grant without the folder counts as none. Nothing here opens a window of Google's:
+  the user's tap does, in the app.
