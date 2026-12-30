@@ -30,3 +30,6 @@ project(":kit-accounts").projectDir = file("accounts")
 project(":kit-accounts-android").projectDir = file("accounts-android")
 project(":kit-drive").projectDir = file("drive")
 project(":kit-drive-android").projectDir = file("drive-android")
+
+// Only for this repository's own checks: no app includes it.
+include(":drive-android-app")
