@@ -31,6 +31,9 @@ class MadeUpDrive {
     /** The token it lets in, or null when the user has removed the app's access. */
     var token: String? = "sample-token"
 
+    /** The tokens of other accounts it lets in, each with the account's number. They all see the same files. */
+    val otherTokens = mutableMapOf<String, String>()
+
     /** Set to have every call refused with this reason. */
     var refusal: String? = null
     var room = Int.MAX_VALUE
@@ -46,6 +49,10 @@ class MadeUpDrive {
     /** The folder as an app gets it, without waiting between its tries. */
     fun folder(tokens: DriveTokens = SampleTokens()): DriveFolder =
         GoogleDriveFolder(Site(), tokens, Patience(sleep = {}))
+
+    /** The folder in the middle of its work: it has asked whose Drive this is, and those calls are forgotten. */
+    suspend fun folderInUse(tokens: DriveTokens = SampleTokens()): DriveFolder =
+        folder(tokens).also { it.owner() }.also { forgetCalls() }
 
     fun forgetCalls() = requests.clear()
 
@@ -79,8 +86,10 @@ class MadeUpDrive {
         Trouble.LostAfter, null -> null
     }
 
+    private val HttpRequest.token get() = header("Authorization")?.removePrefix("Bearer ")
+
     private fun refused(request: HttpRequest): HttpResponse? {
-        val isLetIn = token != null && request.header("Authorization") == "Bearer $token"
+        val isLetIn = request.token in otherTokens || token != null && request.token == token
         // (?) That Drive says 401 after the user has removed the app's access, as for a token that ran out.
         if (!isLetIn) return error(401, "authError")
         return refusal?.let { error(403, it) }
@@ -89,7 +98,7 @@ class MadeUpDrive {
     private fun asked(request: HttpRequest): HttpResponse {
         val path = request.url.substringAfter("https://www.googleapis.com").substringBefore('?')
         return when {
-            path == "/drive/v3/about" -> json("""{"user":{"permissionId":"$owner"}}""")
+            path == "/drive/v3/about" -> json("""{"user":{"permissionId":"${otherTokens[request.token] ?: owner}"}}""")
             path == "/upload/drive/v3/files" && request.method == HttpMethod.Post -> store(request)
             path == "/drive/v3/files" -> page(parameters(request.url))
             path.startsWith("/drive/v3/files/") -> file(request, path.substringAfterLast('/'))

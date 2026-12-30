@@ -17,20 +17,38 @@ internal class DriveQuestion(
     val maximumBytes: Long = 4_000_000
 )
 
-/** Sends a question with the token, tries again when that can help, and gives a success or throws a `DriveError`. */
+/**
+ * Sends a question with the token, tries again when that can help, and gives a success or throws a `DriveError`. All of
+ * them go to the account of the first one: with another account's token, nothing but whose it is gets asked.
+ */
 internal class DriveRequests(
     private val client: HttpClient, private val tokens: DriveTokens, private val patience: Patience
 ) {
-    suspend fun send(question: DriveQuestion): HttpResponse = patience.tried { withToken(question) }
+    private val account = OneAccount { token -> DriveAnswers.owner(answer(DriveQuestion(WHOSE), token)) }
 
-    /** A token can run out at any time, so one that is refused is replaced once. */
-    private suspend fun withToken(question: DriveQuestion): HttpResponse {
-        val token = tokens.current()
-        return try {
-            answer(question, token)
-        } catch (failure: DriveError) {
-            if (failure.code != DriveError.Code.SignInNeeded) throw failure
-            answer(question, tokens.replacing(token))
+    /** Whose Drive the questions go to. */
+    suspend fun owner(): String = withToken { token -> account.of(token) }
+
+    suspend fun send(question: DriveQuestion): HttpResponse = withToken { token ->
+        account.of(token)
+        answer(question, token)
+    }
+
+    /**
+     * A token can run out at any time, so one that is refused is replaced, once for all the tries. `call` gets the
+     * token and never asks for it again: the one that was checked is the one that is used.
+     */
+    private suspend fun <T> withToken(call: suspend (token: String) -> T): T {
+        var mayReplace = true
+        return patience.tried {
+            val token = tokens.current()
+            try {
+                call(token)
+            } catch (failure: DriveError) {
+                if (failure.code != DriveError.Code.SignInNeeded || !mayReplace) throw failure
+                mayReplace = false
+                call(tokens.replacing(token))
+            }
         }
     }
 
@@ -68,5 +86,9 @@ internal class DriveRequests(
         ConnectionError.Code.NetworkConnectionLost, ConnectionError.Code.TimedOut,
         ConnectionError.Code.CannotConnectToHost -> DriveError(DriveError.Code.Unreachable, mayPass = true)
         else -> DriveError(DriveError.Code.Unreachable)
+    }
+
+    private companion object {
+        const val WHOSE = "${GoogleDriveFolder.API}/about?fields=user%28permissionId%29"
     }
 }

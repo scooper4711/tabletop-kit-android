@@ -15,6 +15,8 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.test.runTest
 
+private const val ACCOUNT = """{"user":{"permissionId":"1001"}}"""
+
 /** What is tried again, what isn't, and what each failure is called. */
 class DriveRequestsTest {
     private val drive = MadeUpDrive()
@@ -23,10 +25,14 @@ class DriveRequestsTest {
     private suspend fun code(folder: DriveFolder = drive.folder()): DriveError.Code =
         assertFailsWith<DriveError> { folder.owner() }.code
 
-    /** A folder whose site gives this answer to everything. */
-    private fun answering(status: Int, body: String, waits: MutableList<Duration> = mutableListOf()): DriveFolder {
+    /** A folder whose site gives this answer to everything, but says whose Drive it is when that `isInUse`. */
+    private fun answering(
+        status: Int, body: String, waits: MutableList<Duration> = mutableListOf(), isInUse: Boolean = false
+    ): DriveFolder {
         val site = object : HttpClient {
-            override suspend fun send(request: HttpRequest) = HttpResponse(body.toByteArray(), status)
+            override suspend fun send(request: HttpRequest) =
+                if (isInUse && "/about" in request.url) HttpResponse(ACCOUNT.toByteArray())
+                else HttpResponse(body.toByteArray(), status)
             override fun freshSession() = this
             override fun forgetSession() = Unit
         }
@@ -100,8 +106,10 @@ class DriveRequestsTest {
     @Test
     fun aSmallLimitLosesNoReason() = runTest {
         val file = drive.put("a", byteArrayOf(1))
+        val folder = drive.folderInUse()
         drive.troubles += Trouble.TooFastAs403
-        assertEquals(1, drive.folder().read(file, maximumBytes = 1).size)
+        assertEquals(1, folder.read(file, maximumBytes = 1).size)
+        assertEquals(2, drive.calls.size)
     }
 
     @Test
@@ -126,8 +134,9 @@ class DriveRequestsTest {
     @Test
     fun aLongErrorIsNoFileThatIsTooLarge() = runTest {
         val file = drive.put("a")
+        val folder = drive.folderInUse()
         drive.refusal = "x".repeat(70_000)
-        val failure = assertFailsWith<DriveError> { drive.folder().read(file, maximumBytes = 10) }
+        val failure = assertFailsWith<DriveError> { folder.read(file, maximumBytes = 10) }
         assertEquals(DriveError.Code.Refused, failure.code)
     }
 
@@ -150,16 +159,18 @@ class DriveRequestsTest {
             """{"files":[{"id":"../about","name":"a"}]}""", """{"files":[],"incompleteSearch":true}"""
         )
         for (body in bodies) {
-            val failure = assertFailsWith<DriveError>(body) { answering(200, body).list() }
+            val failure = assertFailsWith<DriveError>(body) { answering(200, body, isInUse = true).list() }
             assertEquals(DriveError.Code.Unreadable, failure.code, body)
         }
-        assertEquals(DriveList(emptyList(), true), answering(200, """{"files":[],"incompleteSearch":false}""").list())
+        val whole = answering(200, """{"files":[],"incompleteSearch":false}""", isInUse = true)
+        assertEquals(DriveList(emptyList(), true), whole.list())
     }
 
     @Test
     fun anErrorTellsNothing() = runTest {
+        val folder = drive.folderInUse()
         drive.refusal = "domainPolicy"
-        val failure = assertFailsWith<DriveError> { drive.folder().named("secret name") }
+        val failure = assertFailsWith<DriveError> { folder.named("secret name") }
         val told = failure.stackTraceToString()
         for (secret in listOf("secret", "sample-token", "googleapis", "Words of Google's")) assertFalse(secret in told)
         assertEquals("DriveError(Refused)", failure.toString())

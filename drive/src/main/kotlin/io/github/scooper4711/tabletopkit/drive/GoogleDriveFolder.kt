@@ -14,6 +14,10 @@ import kotlinx.serialization.json.JsonPrimitive
 /**
  * The hidden folder through Google Drive's web interface, version 3. Everything goes to `www.googleapis.com` and
  * nowhere else. A call that Google was too busy for, or whose connection was lost, is tried five times in all.
+ *
+ * It stays with the account it began with: when the tokens turn out to be another one's, a call fails with
+ * `DriveError.Code.OtherAccount` before anything is sent, read or removed there. So an app makes a new one for each
+ * sync, and asks `SharedFolder` first.
  */
 class GoogleDriveFolder internal constructor(
     client: HttpClient, tokens: DriveTokens, patience: Patience = Patience()
@@ -24,8 +28,7 @@ class GoogleDriveFolder internal constructor(
 
     private val requests = DriveRequests(client, tokens, patience)
 
-    override suspend fun owner(): String =
-        DriveAnswers.owner(requests.send(DriveQuestion("$API/about?fields=${encoded("user(permissionId)")}")))
+    override suspend fun owner(): String = requests.owner()
 
     override suspend fun list(): DriveList = list(query = "")
 
@@ -103,23 +106,23 @@ class GoogleDriveFolder internal constructor(
         return body.toByteArray()
     }
 
-    private companion object {
-        const val HOST = "www.googleapis.com"
+    internal companion object {
+        private const val HOST = "www.googleapis.com"
         const val API = "https://$HOST/drive/v3"
-        const val UPLOAD = "https://$HOST/upload/drive/v3"
-        const val FOLDER = "appDataFolder"
+        private const val UPLOAD = "https://$HOST/upload/drive/v3"
+        private const val FOLDER = "appDataFolder"
 
         /** Room for what Drive says when a call fails, however small the file may be. */
-        const val ERROR_BYTES = 64_000L
+        private const val ERROR_BYTES = 64_000L
 
         /** The most files the app takes from a list. */
-        const val MOST_FILES = 10_000
+        private const val MOST_FILES = 10_000
 
         /** Google may send pages with few files on them or none, but not without end. */
-        const val MOST_PAGES = 100
-        val LIST = "$API/files?spaces=$FOLDER&pageSize=1000&fields=" +
+        private const val MOST_PAGES = 100
+        private val LIST = "$API/files?spaces=$FOLDER&pageSize=1000&fields=" +
             encoded("nextPageToken,incompleteSearch,files(id,name)")
 
-        fun encoded(text: String): String = URLEncoder.encode(text, "UTF-8").replace("+", "%20")
+        private fun encoded(text: String): String = URLEncoder.encode(text, "UTF-8").replace("+", "%20")
     }
 }

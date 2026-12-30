@@ -12,6 +12,7 @@ class DriveError(val code: Code, internal val mayPass: Boolean = false) : IOExce
     enum class Code(val description: String) {
         SignInNeeded("Google asks for the user's permission again."),
         Refused("Google Drive doesn't let the app in."),
+        OtherAccount("The Google account has changed."),
         Full("The user's Google Drive is full."),
         NotThere("The file isn't in Google Drive anymore."),
         TooLarge("The file is larger than the app takes."),
