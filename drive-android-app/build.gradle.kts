@@ -53,7 +53,10 @@ val allowed = mapOf(
         "OkHttp's start. Apps with Compose have it already.",
 )
 
-/** Holds an app's merged manifest to a list: its permissions, and its parts with who may call them. */
+/**
+ * Holds an app's merged manifest to a list: its permissions, its parts with who may call them, and which other apps it
+ * may see.
+ */
 abstract class CheckManifest : DefaultTask() {
     @get:InputFile
     @get:PathSensitive(PathSensitivity.NONE)
@@ -73,7 +76,19 @@ abstract class CheckManifest : DefaultTask() {
         check(found == wanted) { "In the manifest, not agreed on: ${found - wanted}; gone: ${wanted - found}" }
     }
 
-    private fun line(tag: org.w3c.dom.Element): String = "${tag.tagName} ${tag.of("name")}" + when {
+    private fun line(tag: org.w3c.dom.Element): String = when (tag.tagName) {
+        "queries" -> "queries " + tag.textOfParts()
+        else -> "${tag.tagName} ${tag.of("name")}${callers(tag)}"
+    }
+
+    /** What an app asks to see: packages, providers, and the actions of intents. */
+    private fun org.w3c.dom.Element.textOfParts(): String {
+        val parts = getElementsByTagName("*")
+        return (0 until parts.length).map { parts.item(it) as org.w3c.dom.Element }
+            .map { "${it.tagName} ${it.of("name")}${it.of("authorities")}".trim() }.sorted().joinToString()
+    }
+
+    private fun callers(tag: org.w3c.dom.Element): String = when {
         tag.of("exported") != "true" -> ""
         tag.of("permission").isEmpty() -> ", exported to everybody"
         else -> ", exported to holders of ${tag.of("permission")}"
@@ -83,14 +98,16 @@ abstract class CheckManifest : DefaultTask() {
 
     private companion object {
         val HELD = setOf(
-            "uses-permission", "uses-permission-sdk-23", "permission",
+            "uses-permission", "uses-permission-sdk-23", "permission", "queries",
             "activity", "activity-alias", "service", "receiver", "provider",
         )
     }
 }
 
-androidComponents.onVariants(androidComponents.selector().withBuildType("release")) { variant ->
-    val checked = tasks.register<CheckManifest>("checkManifest") {
+// Each variant: a library may bring something for debug builds only.
+androidComponents.onVariants { variant ->
+    val name = variant.name.replaceFirstChar { it.uppercase() }
+    val checked = tasks.register<CheckManifest>("hold${name}Manifest") {
         description = "Fails when a library brings a permission or a part that nobody has agreed on."
         manifest = variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.MERGED_MANIFEST)
         agreed = allowed.keys
