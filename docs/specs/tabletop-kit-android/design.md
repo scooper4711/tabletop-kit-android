@@ -31,7 +31,9 @@
 - `drive/` (project `:kit-drive`, package `io.github.scooper4711.tabletopkit.drive`): plain Kotlin. `DriveFolder` is
   the seam an app asks through, `GoogleDriveFolder` the real one. `DriveRequests` puts in the token and turns every
   failure into a `DriveError`, `Patience` counts the tries, and `DriveAnswers` reads Google's JSON. The token comes from
-  the app's `DriveTokens`, so nothing here needs Android. A file is never changed, only added and removed: version 3 of
+  the app's `DriveTokens`, so nothing here needs Android. `GrantedTokens` is the one for a device: it keeps the token
+  and decides what Google's answers mean, and `DriveGrants` is the seam to Google's services, which answers with values
+  and never throws. A file is never changed, only added and removed: version 3 of
   Google's interface can't refuse a write that comes too late. An addition whose answer got lost is made again and is
   then there twice, so an app must take two files of one name for the same. `SharedFolder` is what an app with several
   devices uses beside it: a mark in the folder, known by its ID and not by what is in it, tells whether the folder is

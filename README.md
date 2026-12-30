@@ -28,7 +28,8 @@ repository holds what they share, so a fix is made once.
 - `accounts-android/`: that key in the Android Keystore, and `DeviceCredentials`, which makes the store. Needs
   `accounts/`. Its instrumented tests are compiled by the check, and need a device to run.
 - `drive/`: the app's own hidden folder in the user's Google Drive: list, read, add and remove files, and whose Drive it
-  is. The app gives the token (`DriveTokens`); tries, waits and the kinds of failure are the module's. `SharedFolder`
+  is. The app gives the token: `GrantedTokens` keeps it, on top of a `DriveGrants` that asks the device's Google
+  services, which the kit doesn't have yet. Tries, waits and the kinds of failure are the module's. `SharedFolder`
   tells an app with several devices when the folder was emptied or is another account's, and removes the app's files.
   Its test fixtures have a `MadeUpDrive` that fills up, gets busy, loses answers and refuses access:
   `testImplementation(testFixtures(project(":kit-drive")))`. Needs `http/`.
