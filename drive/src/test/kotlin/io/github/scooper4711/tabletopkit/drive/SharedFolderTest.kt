@@ -66,10 +66,11 @@ class SharedFolderTest {
     fun anotherAccountPauses() = runTest {
         val known = phone.start()
         drive.owner = "2002"
-        assertEquals(Opening.Paused(Pause.OtherAccount), phone.open(known))
+        val later = SharedFolder(drive.folder(), "fg")
+        assertEquals(Opening.Paused(Pause.OtherAccount), later.open(known))
         drive.empty()
-        assertEquals(Opening.Paused(Pause.OtherAccount), phone.open(known))
-        assertEquals("2002", phone.start().owner)
+        assertEquals(Opening.Paused(Pause.OtherAccount), later.open(known))
+        assertEquals("2002", later.start().owner)
     }
 
     @Test
@@ -217,7 +218,7 @@ class SharedFolderTest {
         val known = phone.start()
         drive.put("fg-lore-1-a")
         drive.owner = "2002"
-        assertEquals(Removal.OtherAccount, phone.remove(known))
+        assertEquals(Removal.OtherAccount, SharedFolder(drive.folder(), "fg").remove(known))
         assertEquals(2, drive.names.size)
     }
 

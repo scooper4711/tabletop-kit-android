@@ -45,6 +45,7 @@ class GoogleDriveFolderTest {
     @Test
     fun aLongListComesInPages() = runTest {
         drive.filesOnAPage = 2
+        val folder = drive.folderInUse()
         val files = (1..5).map { drive.put("file $it") }
         assertEquals(DriveList(files, isWhole = true), folder.list())
         assertEquals(3, drive.calls.size)
@@ -56,7 +57,7 @@ class GoogleDriveFolderTest {
         repeat(5) { drive.put("file $it") }
         val steady = object : DriveTokens {
             override suspend fun current(): String {
-                if (drive.calls.size == 1) drive.troubles += List(5) { MadeUpDrive.Trouble.LostBefore }
+                if (drive.calls.size == 2) drive.troubles += List(5) { MadeUpDrive.Trouble.LostBefore }
                 return "sample-token"
             }
 
@@ -80,6 +81,7 @@ class GoogleDriveFolderTest {
     fun pagesWithoutAnEndAreNoList() = runTest {
         drive.filesOnAPage = 1
         repeat(101) { drive.put("file $it") }
+        val folder = drive.folderInUse()
         assertEquals(DriveError.Code.Unreadable, code { folder.list() })
         assertEquals(100, drive.calls.size)
     }
@@ -87,6 +89,7 @@ class GoogleDriveFolderTest {
     @Test
     fun aFullDriveIsReadButNotWritten() = runTest {
         drive.room = 10
+        val folder = drive.folderInUse()
         val small = folder.add("small", ByteArray(8))
         assertEquals(DriveError.Code.Full, code { folder.add("more", ByteArray(8)) })
         assertEquals(2, drive.calls.size)
@@ -131,6 +134,7 @@ class GoogleDriveFolderTest {
     @Test
     fun aRemovalWhoseAnswerIsLostIsDone() = runTest {
         val file = drive.put("a")
+        val folder = drive.folderInUse()
         drive.troubles += MadeUpDrive.Trouble.LostAfter
         folder.remove(file)
         assertEquals(emptyList(), drive.names)
@@ -138,6 +142,7 @@ class GoogleDriveFolderTest {
 
     @Test
     fun anAdditionWhoseAnswerIsLostIsThereTwice() = runTest {
+        val folder = drive.folderInUse()
         drive.troubles += MadeUpDrive.Trouble.LostAfter
         folder.add("a", byteArrayOf(1))
         assertEquals(listOf("a", "a"), drive.names)

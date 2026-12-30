@@ -7,7 +7,10 @@ package io.github.scooper4711.tabletopkit.drive
  * Two files can have one name: Drive tells files apart by their ID. Every call throws a `DriveError` when it fails.
  */
 interface DriveFolder {
-    /** Whose Drive this is: Google's number for the account. It names no one, but it stays on the device. */
+    /**
+     * Whose Drive this is: Google's number for the account. It names no one, but it stays on the device. It is the same
+     * for as long as this folder is used.
+     */
     suspend fun owner(): String
 
     /** The folder's files. A list that broke off on the way is an error, never a short list. */

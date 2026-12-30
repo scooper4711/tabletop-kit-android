@@ -31,6 +31,7 @@ repository holds what they share, so a fix is made once.
   is. The app gives the token: `GrantedTokens` keeps it, on top of a `DriveGrants` that asks the device's Google
   services. Tries, waits and the kinds of failure are the module's. `SharedFolder`
   tells an app with several devices when the folder was emptied or is another account's, and removes the app's files.
+  A folder object stays with one account; make a new one for each sync.
   Its test fixtures have a `MadeUpDrive` that fills up, gets busy, loses answers and refuses access:
   `testImplementation(testFixtures(project(":kit-drive")))`. Needs `http/`.
 - `drive-android/`: `DeviceGrants` asks the device's Google services for that token and hands the app Google's window to
