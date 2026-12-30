@@ -55,12 +55,19 @@ val measurement = layout.buildDirectory.file(
 
 jacoco { toolVersion = libs.versions.jacoco.get() }
 
+/** The Android plugin decides where the classes lie. If it moved them, nothing would be measured, and nothing fail. */
+fun Task.failWithoutClasses() {
+    val classes = measured
+    doFirst { check(!classes.isEmpty) { "No classes to measure in ${classes.dir}: did the Android plugin move them?" } }
+}
+
 val jacocoTestReport = tasks.register<JacocoReport>("jacocoTestReport") {
     dependsOn("testDebugUnitTest")
     classDirectories.from(measured)
     sourceDirectories.from("src/main/kotlin")
     executionData.from(measurement)
     reports.xml.required = true
+    failWithoutClasses()
 }
 
 val holdCoverage = tasks.register<JacocoCoverageVerification>("jacocoTestCoverageVerification") {
@@ -73,5 +80,6 @@ val holdCoverage = tasks.register<JacocoCoverageVerification>("jacocoTestCoverag
             limit { counter = counted; value = "COVEREDRATIO"; minimum = "0.80".toBigDecimal() }
         }
     }
+    failWithoutClasses()
 }
 tasks.named("check") { dependsOn(holdCoverage) }
