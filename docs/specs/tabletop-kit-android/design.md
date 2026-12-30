@@ -39,6 +39,11 @@
   devices uses beside it: a mark in the folder, known by its ID and not by what is in it, tells whether the folder is
   still the same one. A removal takes the marks first and the known one last of them, which is how it can tell later
   whether it was finished or another device has started again.
+- `drive-android/` (project `:kit-drive-android`): `DeviceGrants` turns Google's `AuthorizationClient` into the two
+  calls of `DriveGrants`, plus the two an app makes after a tap: ask the user, and ask for another account. A sync is
+  told that Google wants the user, and never gets the window. Its tests run on the JDK with a stand-in for the client,
+  so it is held to the same coverage as the plain modules. `drive-android-app/` is an empty app for the kit's own
+  checks: the merged manifest is held to a list, since a library's update can bring a permission along.
 - `build-logic/`: an included build with the convention plugins, written as classes. It compiles against the
   Kotlin Gradle plugin of the kit's own catalog and runs with the one the applying build brings.
 

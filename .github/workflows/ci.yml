@@ -45,6 +45,12 @@ jobs:
           ./gradlew :kit-skins:check :kit-http:check :kit-files:check :kit-accounts:check :kit-drive:check
           --console=plain
 
+      # The app is never shipped: it holds what Google's library puts in an app's manifest to a list.
+      - name: Check the Drive folder's Android side, and what it brings into an app
+        run: >-
+          ./gradlew :kit-drive-android:check :kit-drive-android:assembleDebug
+          :drive-android-app:check :drive-android-app:assembleRelease --console=plain
+
       # Sonar reads the coverage of the modules the build holds to a gate, as JaCoCo's XML; the folders are kept.
       - name: Keep the coverage for SonarCloud
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -56,6 +62,7 @@ jobs:
             files/build/reports/jacoco/test/jacocoTestReport.xml
             accounts/build/reports/jacoco/test/jacocoTestReport.xml
             drive/build/reports/jacoco/test/jacocoTestReport.xml
+            drive-android/build/reports/jacoco/jacocoTestReport/jacocoTestReport.xml
           if-no-files-found: error
 
       - name: Code limits, Lint and a build of the Compose libraries
@@ -83,6 +90,8 @@ jobs:
             accounts/build/reports
             drive/build/reports
             accounts-android/build/reports
+            drive-android/build/reports
+            drive-android-app/build/reports
           if-no-files-found: ignore
 
   sonar:

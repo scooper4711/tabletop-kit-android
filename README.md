@@ -29,10 +29,14 @@ repository holds what they share, so a fix is made once.
   `accounts/`. Its instrumented tests are compiled by the check, and need a device to run.
 - `drive/`: the app's own hidden folder in the user's Google Drive: list, read, add and remove files, and whose Drive it
   is. The app gives the token: `GrantedTokens` keeps it, on top of a `DriveGrants` that asks the device's Google
-  services, which the kit doesn't have yet. Tries, waits and the kinds of failure are the module's. `SharedFolder`
+  services. Tries, waits and the kinds of failure are the module's. `SharedFolder`
   tells an app with several devices when the folder was emptied or is another account's, and removes the app's files.
   Its test fixtures have a `MadeUpDrive` that fills up, gets busy, loses answers and refuses access:
   `testImplementation(testFixtures(project(":kit-drive")))`. Needs `http/`.
+- `drive-android/`: `DeviceGrants` asks the device's Google services for that token and hands the app Google's window to
+  launch, only after the user's tap; `GoogleServices` says whether the device has them. It decides nothing else. Needs
+  `drive/`, and brings Google's `play-services-auth`. **It has never spoken to Google: no app may ship it before it was
+  tried with a real account.** `drive-android-app/`, which no app includes, lists what it puts in an app's manifest.
 - `build-logic/`: the Gradle conventions. `tabletopkit.kotlin-module`, for a plain Kotlin module: tests on JUnit,
   shipped code held to Java 8's library, and a build that fails under 80% of lines or branches.
   `tabletopkit.code-limits`, for every module: the Swift repos' SwiftLint limits (lines of 120, files of 300,
@@ -50,7 +54,7 @@ built with the app's own versions of Kotlin, Compose and the Android Gradle plug
 // settings.gradle.kts
 pluginManagement { includeBuild("kit/build-logic") }
 include(":kit-skins", ":kit-skin-compose", ":kit-about-compose", ":kit-http", ":kit-files")
-include(":kit-accounts", ":kit-accounts-android", ":kit-drive")
+include(":kit-accounts", ":kit-accounts-android", ":kit-drive", ":kit-drive-android")
 project(":kit-skins").projectDir = file("kit/skins")
 project(":kit-skin-compose").projectDir = file("kit/skin-compose")
 project(":kit-about-compose").projectDir = file("kit/about-compose")
@@ -59,6 +63,7 @@ project(":kit-files").projectDir = file("kit/files")
 project(":kit-accounts").projectDir = file("kit/accounts")
 project(":kit-accounts-android").projectDir = file("kit/accounts-android")
 project(":kit-drive").projectDir = file("kit/drive")
+project(":kit-drive-android").projectDir = file("kit/drive-android")
 ```
 
 The app's version catalog (`gradle/libs.versions.toml`) must have the entries of this repository's own catalog that
@@ -67,7 +72,8 @@ the modules it includes name:
 - `http`: `coroutines-core`, `coroutines-test`, `okhttp` and `okhttp-mockwebserver`;
 - `accounts`: `coroutines-core` and `coroutines-test`;
 - `drive`: `serialization-json` and `coroutines-test`, and what `http` names;
-- `accounts-android`: `androidx-test-runner`, `androidx-test-junit` and the plugin `android-library`.
+- `accounts-android`: `androidx-test-runner`, `androidx-test-junit` and the plugin `android-library`;
+- `drive-android`: `play-services-auth`, `coroutines-core`, `coroutines-test`, `jacoco` and the plugin `android-library`.
 
 ## Release scripts
 
