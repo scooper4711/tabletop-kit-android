@@ -13,7 +13,10 @@ internal data class RedirectAnswer(val status: Int, val location: String?, val f
  * - A redirect is never followed from `https` to `http`, and to `http` at all only where cleartext is allowed.
  * - A request that started with a body follows a redirect only to the same scheme, host and port as that request.
  *   A 301, 302 or 303 then sends no body, and a 307 or 308 sends it again, as OkHttp does.
+ * - A DELETE follows none.
  * - Any other request follows a redirect anywhere `https` leads.
+ * - What a request signs in with (`Authorization`, `Cookie`) is for the site it was sent to: a redirect to another
+ *   scheme, host or port leaves it out, and it doesn't come back if a later redirect leads home again.
  *
  * A redirect that isn't followed is the answer, as OkHttp does for an address it can't follow.
  */
@@ -22,6 +25,7 @@ internal class RedirectPolicy(private val allowsCleartext: Boolean) {
     fun next(first: Request, current: Request, answer: RedirectAnswer): Request? {
         val (status, location, from) = answer
         if (status !in REDIRECTS || location == null) return null
+        if (first.method == HttpMethod.Delete.text) return null
         val target = from.resolve(location) ?: return null
         if (!isSchemeAllowed(from, target)) return null
         if (first.body != null && !isSameOrigin(first.url, target)) return null
@@ -30,6 +34,7 @@ internal class RedirectPolicy(private val allowsCleartext: Boolean) {
             builder.method("GET", null).removeHeader("Content-Type").removeHeader("Content-Length")
                 .removeHeader("Transfer-Encoding")
         }
+        if (!isSameOrigin(from, target)) CREDENTIALS.forEach(builder::removeHeader)
         return builder.build()
     }
 
@@ -42,5 +47,6 @@ internal class RedirectPolicy(private val allowsCleartext: Boolean) {
     private companion object {
         val REDIRECTS = setOf(300, 301, 302, 303, 307, 308)
         val KEEPING_THE_BODY = setOf(307, 308)
+        val CREDENTIALS = listOf("Authorization", "Cookie")
     }
 }

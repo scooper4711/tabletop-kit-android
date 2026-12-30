@@ -25,10 +25,11 @@ import kotlin.coroutines.resumeWithException
  * `suiteUserAgent`), which must never name a device, an account or a person.
  *
  * **The password goes only where `bodyHosts` says.** A request with a body (the sign-in form is one) is refused,
- * before anything is sent, when its host, as OkHttp reads the address, isn't in `bodyHosts`. OkHttp's own redirect
- * following is off: a request with a body follows a redirect only to the same scheme, host and port, and a
- * redirect from `https` to `http` is never followed. Nothing is logged, and no message of the library is passed on,
- * since it can hold the address.
+ * before anything is sent, when its host, as OkHttp reads the address, isn't in `bodyHosts`; so is a DELETE. OkHttp's
+ * own redirect following is off: a request with a body follows a redirect only to the same scheme, host and port, a
+ * DELETE follows none, and a redirect from `https` to `http` is never followed. An `Authorization` header isn't sent
+ * on to another scheme, host or port. Nothing is logged, and no message of the library is passed on, since it can hold
+ * the address.
  *
  * **A request goes out once for each `send`,** redirects aside. OkHttp would send some again by itself, at once and
  * without a word, so an app's count of its tries and the waits between them would not be what the site sees. Without
@@ -64,7 +65,9 @@ class OkHttpHttpClient internal constructor(
     override suspend fun send(request: HttpRequest): HttpResponse {
         val first = prepared(request)
         try {
-            return follow(first)
+            return follow(first, request.answerRules)
+        } catch (failure: AnswerTooLarge) {
+            throw failure
         } catch (failure: IOException) {
             throw connectionError(failure)
         }
@@ -74,8 +77,8 @@ class OkHttpHttpClient internal constructor(
     private fun prepared(request: HttpRequest): Request {
         val url = request.url.toHttpUrlOrNull() ?: throw ConnectionError(ConnectionError.Code.BadUrl)
         if (!url.isHttps && !settings.allowsCleartext) throw ConnectionError(ConnectionError.Code.BadUrl)
-        val hasBody = request.method == HttpMethod.Post || request.body != null
-        if (hasBody && url.host !in bodyHosts) throw ConnectionError(ConnectionError.Code.BadUrl)
+        val changesTheSite = request.method != HttpMethod.Get || request.body != null
+        if (changesTheSite && url.host !in bodyHosts) throw ConnectionError(ConnectionError.Code.BadUrl)
         return try {
             build(url, request)
         } catch (failure: IllegalArgumentException) {
@@ -103,17 +106,22 @@ class OkHttpHttpClient internal constructor(
                 val type = request.header("Content-Type")?.toMediaTypeOrNull()
                 builder.post((body ?: ByteArray(0)).toRequestBody(type))
             }
+            HttpMethod.Delete -> {
+                require(body == null) { "A DELETE has no body" }
+                builder.delete(null)
+            }
         }
         return builder.build()
     }
 
-    private suspend fun follow(first: Request): HttpResponse {
+    private suspend fun follow(first: Request, rules: AnswerRules): HttpResponse {
         var request = first
         var redirects = 0
         val policy = RedirectPolicy(settings.allowsCleartext)
         while (true) {
-            val answer = answer(request)
-            val next = policy.next(first, request, RedirectAnswer(answer.status, answer.location, answer.url))
+            val answer = answer(request, rules)
+            val redirect = RedirectAnswer(answer.status, answer.location, answer.url)
+            val next = if (rules.followsRedirects) policy.next(first, request, redirect) else null
             if (next == null) {
                 return HttpResponse(answer.data, answer.status, answer.url.toString(), answer.headers)
             }
@@ -127,7 +135,9 @@ class OkHttpHttpClient internal constructor(
      * timeout is canceled by OkHttp too, so `isCanceled` can't tell the two apart: the coroutine's own state does
      * (an answer for a canceled coroutine is dropped, and the coroutine ends with a `CancellationException`).
      */
-    private suspend fun answer(request: Request): Answer = suspendCancellableCoroutine { continuation ->
+    private suspend fun answer(
+        request: Request, rules: AnswerRules
+    ): Answer = suspendCancellableCoroutine { continuation ->
         val call = client.newCall(request)
         continuation.invokeOnCancellation { call.cancel() }
         call.enqueue(object : Callback {
@@ -135,7 +145,7 @@ class OkHttpHttpClient internal constructor(
 
             override fun onResponse(call: Call, response: Response) {
                 try {
-                    continuation.resume(response.use(::read))
+                    continuation.resume(response.use { read(it, rules.maximumBytes) })
                 } catch (failure: IOException) {
                     continuation.resumeWithException(failure)
                 } catch (failure: Exception) {
@@ -147,15 +157,24 @@ class OkHttpHttpClient internal constructor(
         })
     }
 
-    private fun read(response: Response): Answer = Answer(
+    private fun read(response: Response, maximumBytes: Long?): Answer = Answer(
         status = response.code,
         location = response.header("Location"),
         // A cookie is the session, and the jar has it: a map prints what it holds.
         headers = response.headers.toMultimap().filterKeys { !it.equals("Set-Cookie", ignoreCase = true) }
             .mapValues { (_, values) -> values.joinToString(", ") },
         url = response.request.url,
-        data = response.body.bytes()
+        data = bytes(response, maximumBytes)
     )
+
+    /** The body whole, or `AnswerTooLarge` once one byte more than the most has come. */
+    private fun bytes(response: Response, maximumBytes: Long?): ByteArray {
+        val body = response.body
+        if (maximumBytes != null && (body.contentLength() > maximumBytes || body.source().request(maximumBytes + 1))) {
+            throw AnswerTooLarge(response.code)
+        }
+        return body.bytes()
+    }
 
     private fun connectionError(failure: IOException): ConnectionError = when {
         failure is ConnectionError -> failure
