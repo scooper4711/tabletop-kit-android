@@ -80,5 +80,7 @@ What the Tableside Toolkit's Android apps share. Code moves here when a second a
 - **K6.10** The app asks Google for its hidden folder only, never for who the user is. A token is kept in memory, never
   on disk, in a log or in an error. A grant without the folder counts as none. Nothing here opens a window of Google's:
   the user's tap does, in the app.
+- **K6.11** The kit's own manifests ask for no permission. What its libraries put in an app's manifest for the Drive
+  folder is a list with reasons, and a build with anything else fails.
 - **K6.12** A folder object stays with the account it began with. Every new token is asked whose it is before its first
   use, and with another account's token nothing is sent, read or removed: the call says that the account has changed.
